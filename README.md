@@ -31,6 +31,24 @@ Everything runs in your AWS organization. Every request is kept in a history you
 
 ---
 
+## Compared with AWS TEAM
+
+[TEAM](https://github.com/aws-samples/iam-identity-center-team) (Temporary Elevated Access Management) is the AWS sample solution for the same need. Both run in your organization and use IAM Identity Center.
+
+| | TEAM | aws-elevate |
+|---|---|---|
+| Access | assigns an existing permission set for the time asked | creates a permission set for each access, with the expiry written in its policy |
+| At expiry or revocation | the assignment is removed; [sessions already open last](https://aws-samples.github.io/iam-identity-center-team/docs/overview/security.html) until the permission set's session duration ends | access is denied at the expiry; an early revocation is denied in about 10 seconds |
+| Install | scripts, an Amplify build pipeline, a SAML application, a CloudTrail Lake event data store | one CloudFormation stack in the delegated administrator account |
+| Cost when idle | Amplify, Cognito and CloudTrail Lake | about nothing |
+| Interface | hosted web application | CLI and a local web interface |
+| Who may ask, who approves | per user or group, on accounts or OUs, several approver groups | per rule: one group, one permission set, a list of accounts, one approver group |
+| Extras | scheduled start, ticket number, session activity from CloudTrail Lake | events on EventBridge for chat, tickets or a SIEM |
+
+Pick TEAM if you need OU-wide eligibility, several approver groups or a hosted web page today. Pick aws-elevate if access must end when the time is over, and if you want a single stack with no idle cost.
+
+---
+
 ## Before you start
 
 You need:
@@ -211,6 +229,7 @@ make check      # lint and tests, as run before every push
 ```
 
 How to contribute: [Contributing](docs/contributing.md).
+What changed in each release: [Changelog](CHANGELOG.md).
 
 ## License
 
