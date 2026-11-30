@@ -4,6 +4,9 @@ What changed in each release, for people who install and use aws-elevate. Versio
 
 ## Unreleased
 
+### Added
+- Every release file has a signed build provenance; check it with `gh attestation verify`.
+
 ### Fixed
 - The stack update command in **Updates** is left-aligned, one parameter per line, in the interface and in `admin updates`.
 
