@@ -1,0 +1,44 @@
+# Monthly version updates, one grouped pull request per ecosystem, against develop.
+# The cooldown keeps every proposed release at least two weeks old, as AGENTS.md asks
+# for pinned actions. Prefixes match the Conventional Commits scopes that CI checks on
+# the pull request title.
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    target-branch: develop
+    schedule:
+      interval: monthly
+    cooldown:
+      default-days: 14
+    commit-message:
+      prefix: build(dev)
+    groups:
+      actions:
+        patterns: ["*"]
+
+  - package-ecosystem: gomod
+    directory: /client
+    target-branch: develop
+    schedule:
+      interval: monthly
+    cooldown:
+      default-days: 14
+    commit-message:
+      prefix: build(client)
+    groups:
+      go:
+        patterns: ["*"]
+
+  - package-ecosystem: uv
+    directory: /service
+    target-branch: develop
+    schedule:
+      interval: monthly
+    cooldown:
+      default-days: 14
+    commit-message:
+      prefix: build(service)
+    groups:
+      python:
+        patterns: ["*"]
