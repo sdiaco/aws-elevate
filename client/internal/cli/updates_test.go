@@ -122,6 +122,8 @@ func TestPreviewShowsTheChangesAndTheCommandToApply(t *testing.T) {
 		"aws cloudformation update-stack", "--region eu-west-1", "--stack-name elevate", "--template-url " + wantURL,
 		"ParameterKey=AdminGroupId,UsePreviousValue=true", "ParameterKey=RequesterGroupId,UsePreviousValue=true",
 		"--capabilities CAPABILITY_NAMED_IAM", "<your admin profile>",
+		// One parameter per line, so the command reads without scrolling sideways.
+		"--parameters \\\n      ParameterKey=AdminGroupId,UsePreviousValue=true \\\n      ParameterKey=AlertEmail,UsePreviousValue=true \\\n",
 	} {
 		if !strings.Contains(out, want) {
 			t.Errorf("output lacks %q:\n%s", want, out)
