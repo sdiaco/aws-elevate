@@ -126,6 +126,9 @@ aws elevate ui
 The interface opens in your browser. It runs on your computer and stops after 30 minutes without use.
 
 1. **Write the first rule** (admins). Who may ask, which permission set, on which accounts, for how long, and whether it needs approval. After you publish, it takes about 30 seconds to apply.
+
+   The permission set of a rule is the whole role for the task, not an addition to the requester's usual access: during the access the user works with that role only. If the task also needs their everyday permissions, create a permission set that holds both and use it in the rule.
+
 2. **Ask for access.** Pick the role, the duration and write a reason. Do not put personal data in the reason: everyone who reads the history sees it.
 3. **Use it.** When the access is ready, open it in the console or use the profile that Elevate writes for you:
 
