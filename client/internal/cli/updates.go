@@ -133,11 +133,11 @@ func previewInfra(ctx context.Context, aws AdminAWS, stackID, v string) (awsx.Pr
 		"--template-url " + url,
 	}
 	if len(p.Parameters) > 0 {
-		params := make([]string, len(p.Parameters))
-		for i, k := range p.Parameters {
-			params[i] = "ParameterKey=" + k + ",UsePreviousValue=true"
+		// One parameter per line: on one line they run far past the screen.
+		cmd = append(cmd, "--parameters")
+		for _, k := range p.Parameters {
+			cmd = append(cmd, "  ParameterKey="+k+",UsePreviousValue=true")
 		}
-		cmd = append(cmd, "--parameters "+strings.Join(params, " "))
 	}
 	cmd = append(cmd, "--capabilities CAPABILITY_NAMED_IAM")
 	return p, strings.Join(cmd, " \\\n    "), nil

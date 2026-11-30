@@ -245,6 +245,8 @@ td.check input, th.check input { display: block; }
 .copy { font: inherit; font-family: var(--mono); font-size: 12px; color: var(--text-2); background: none; border: 0; padding: 0; cursor: pointer; text-decoration: underline dashed var(--input-border); text-underline-offset: 4px; }
 .copy:hover { color: var(--accent); }
 .copy.copied::after { content: " ✓"; color: var(--success); }
+/* A command block copied whole: read like code, not like a centered button label. */
+pre > .copy { display: block; width: 100%; text-align: left; white-space: pre; text-decoration: none; }
 pre { background: var(--surface-soft); border-radius: 4px; padding: 12px 16px; overflow-x: auto; margin: 0 0 16px; }
 
 .box > h2 + p.muted { margin: -8px 0 16px; }
