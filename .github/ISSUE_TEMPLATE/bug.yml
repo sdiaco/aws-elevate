@@ -1,0 +1,48 @@
+name: Bug
+description: Something does not work as the documentation says.
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        A vulnerability? Do not report it here: use **Report a vulnerability** in the Security tab.
+        Do not paste real account ids, user names, e-mail addresses, start URLs or organization names: replace them with `111111111111`, `user@example.com`.
+  - type: input
+    id: client
+    attributes:
+      label: Client version
+      description: Output of `aws-elevate --version`.
+    validations:
+      required: true
+  - type: input
+    id: infra
+    attributes:
+      label: Infrastructure version
+      description: Shown in **Updates** of `aws elevate ui`, or in the stack outputs.
+  - type: dropdown
+    id: where
+    attributes:
+      label: Where
+      options: [CLI, Local interface, Install or update, Service (grants, e-mails, events), Other]
+    validations:
+      required: true
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened
+      description: Include the exact error message.
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: What you expected
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      placeholder: |
+        1. aws elevate request ...
+        2. ...
