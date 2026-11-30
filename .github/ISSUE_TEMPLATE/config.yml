@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Report a vulnerability
+    url: https://github.com/sdiaco/aws-elevate/security/advisories/new
+    about: Report it privately, never in a public issue. See SECURITY.md.
+  - name: Documentation
+    url: https://diaco.dev/docs/aws-elevate/
+    about: How aws-elevate works, how to install and run it.
