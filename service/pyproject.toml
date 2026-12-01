@@ -8,7 +8,7 @@ dependencies = []
 
 [dependency-groups]
 dev = [
-    "boto3>=1.40",
+    "boto3>=1.44.4",
     "cfn-lint>=1.60",
     "commitizen>=4.10",
     "jsonschema>=4.25",
