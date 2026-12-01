@@ -2,6 +2,8 @@
 
 Elevate is a security tool: a bug can hand out permissions. Prefer the boring, obvious, reviewable change. The full rules, for people and for AI agents, are in [AGENTS.md](../AGENTS.md); this page is the short version.
 
+Everyone taking part follows the [code of conduct](../CODE_OF_CONDUCT.md).
+
 - [Set up](#set-up)
 - [Repository layout](#repository-layout)
 - [Rules that matter most](#rules-that-matter-most)

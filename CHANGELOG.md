@@ -2,6 +2,12 @@
 
 What changed in each release, for people who install and use aws-elevate. Versions follow [semantic versioning](https://semver.org). Every release is on the [releases page](https://github.com/sdiaco/aws-elevate/releases); update the client with `aws-elevate update` and the infrastructure from **Updates** in `aws elevate ui`.
 
+## Unreleased
+
+### Documentation
+- The README states the project status.
+- A code of conduct (Contributor Covenant 2.1).
+
 ## 0.1.2 (2026-12-01)
 
 ### Added
