@@ -27,7 +27,16 @@
 
 Everything runs in your AWS organization. Every request is kept in a history you can read and export.
 
-<p align="center"><img src="docs/images/requests.png" alt="The requests page: active and pending accesses, with the account and the time left" width="900"></p>
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/images/demo-dark.gif">
+    <img src="docs/images/demo-light.gif" alt="Alice asks for read-only access to production, Bob approves it, and Alice opens the AWS console with the temporary JIT role" width="900">
+  </picture>
+</p>
+
+The full walkthrough (2.5 minutes): request, approval, the AWS console with the temporary role, revoke, history and a new rule.
+
+https://github.com/user-attachments/assets/8f352969-143c-4eca-bea0-a62a628e4064
 
 ---
 
@@ -155,17 +164,6 @@ The interface opens in your browser. It runs on your computer and stops after 30
    ```
 
 4. **Close it** when you are done, with **Revoke**. Otherwise it ends by itself.
-
-<details>
-<summary><strong>Screenshots</strong>: new request, rules</summary>
-
-<br>
-
-<img src="docs/images/new-request.png" alt="New request: pick one of the rules you may use" width="900">
-
-<img src="docs/images/rules.png" alt="Rules page for admins: who can request what, where, for how long and with which approval" width="900">
-
-</details>
 
 Everything also works from the terminal: `aws elevate request`, `status`, `approve`, `revoke`, `shell`. See `aws-elevate --help`.
 
