@@ -16,6 +16,8 @@
   Helps implement privileged-access controls for <strong>NIS2</strong>, <strong>DORA</strong> and <strong>GDPR</strong> · <a href="docs/security.md">Security and compliance</a>
 </p>
 
+> **Status:** early release (0.x), maintained by one person and used in production by the author. Read [Security and compliance](docs/security.md) and try it in a test organization before you rely on it.
+
 ---
 
 ## How it works
