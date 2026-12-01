@@ -49,9 +49,9 @@ Same need as [AWS TEAM](https://github.com/aws-samples/iam-identity-center-team)
 | **Near-zero cost when idle** | ✅ | ❌ CloudTrail Lake |
 | **No hosted web app to run** | ✅ local UI | ❌ Amplify |
 | **CLI** | ✅ | ❌ |
-| **Several approver groups per rule** | 🔜 planned | ✅ |
-| **Scheduled start** | 🔜 planned | ✅ |
-| **Session activity per request** | 🔜 planned | ✅ CloudTrail Lake |
+| **Several approver groups per rule** | [🔜 planned](https://github.com/sdiaco/aws-elevate/issues/164) | ✅ |
+| **Scheduled start** | [🔜 planned](https://github.com/sdiaco/aws-elevate/issues/165) | ✅ |
+| **Session activity per request** | [🔜 planned](https://github.com/sdiaco/aws-elevate/issues/166) | ✅ CloudTrail Lake |
 | **Slack notifications built in** | ❌ via EventBridge | ✅ |
 
 Every access gets its own permission set with the expiry written in its policy, so AWS itself denies the calls: nothing depends on a session running out.
