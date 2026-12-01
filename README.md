@@ -40,7 +40,7 @@ Everything runs in your AWS organization. Every request is kept in a history you
 
 ## Why aws-elevate
 
-Same need as [AWS TEAM](https://github.com/aws-samples/iam-identity-center-team), built around one promise: **when access ends, it really ends.**
+Same need as [AWS TEAM](https://github.com/aws-samples/iam-identity-center-team) (AWS's open-source sample for temporary elevated access), built around one promise: **when access ends, it really ends.**
 
 | | aws-elevate | AWS TEAM |
 |---|:---:|:---:|
