@@ -53,7 +53,6 @@ Same need as [AWS TEAM](https://github.com/aws-samples/iam-identity-center-team)
 | **Scheduled start** | 🔜 planned | ✅ |
 | **Session activity per request** | 🔜 planned | ✅ CloudTrail Lake |
 | **Slack notifications built in** | ❌ via EventBridge | ✅ |
-| **Approve from any browser, no install** | ❌ | ✅ |
 
 Every access gets its own permission set with the expiry written in its policy, so AWS itself denies the calls: nothing depends on a session running out.
 
