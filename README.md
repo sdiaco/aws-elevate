@@ -38,21 +38,24 @@ Everything runs in your AWS organization. Every request is kept in a history you
 
 ---
 
-## Compared with AWS TEAM
+## Why aws-elevate
 
-[TEAM](https://github.com/aws-samples/iam-identity-center-team) (Temporary Elevated Access Management) is the AWS sample solution for the same need. Both run in your organization and use IAM Identity Center.
+Same need as [AWS TEAM](https://github.com/aws-samples/iam-identity-center-team), built around one promise: **when access ends, it really ends.**
 
-| | TEAM | aws-elevate |
-|---|---|---|
-| Access | assigns an existing permission set for the time asked | creates a permission set for each access, with the expiry written in its policy |
-| At expiry or revocation | the assignment is removed; [sessions already open last](https://aws-samples.github.io/iam-identity-center-team/docs/overview/security.html) until the permission set's session duration ends | access is denied at the expiry; an early revocation is denied in about 10 seconds |
-| Install | scripts, an Amplify build pipeline, a SAML application, a CloudTrail Lake event data store | one CloudFormation stack in the delegated administrator account |
-| Cost when idle | Amplify, Cognito and CloudTrail Lake | about nothing |
-| Interface | hosted web application | CLI and a local web interface |
-| Who may ask, who approves | per user or group, on accounts or OUs, several approver groups | per rule: one group, one permission set, a list of accounts, one approver group |
-| Extras | scheduled start, ticket number, session activity from CloudTrail Lake | events on EventBridge for chat, tickets or a SIEM |
+| | aws-elevate | AWS TEAM |
+|---|:---:|:---:|
+| **Access denied at expiry, even in sessions already open** | ✅ | ❌ [until the session expires](https://aws-samples.github.io/iam-identity-center-team/docs/overview/security.html) |
+| **Revoke effective in seconds** | ✅ ~10 s | ❌ |
+| **One CloudFormation stack** | ✅ | ❌ Amplify, SAML app, CloudTrail Lake |
+| **Near-zero cost when idle** | ✅ | ❌ |
+| **No hosted web app to run** | ✅ local UI | ❌ Amplify |
+| **CLI** | ✅ | ❌ |
+| **Several approver groups per rule** | 🔜 planned | ✅ |
+| **Scheduled start** | 🔜 planned | ✅ |
+| **Session activity per request** | 🔜 planned | ✅ CloudTrail Lake |
+| **Slack notifications built in** | ❌ via EventBridge | ✅ |
 
-Pick TEAM if you need OU-wide eligibility, several approver groups or a hosted web page today. Pick aws-elevate if access must end when the time is over, and if you want a single stack with no idle cost.
+Every access gets its own permission set with the expiry written in its policy, so AWS itself denies the calls: nothing depends on a session running out.
 
 ---
 
