@@ -90,19 +90,21 @@ aws-elevate --version
 
 The script checks the SHA-256 of the download and installs `aws-elevate` in `~/.local/bin`.
 
-### 2. Create a profile for the delegated administrator account
+### 2. Create a profile for the delegated administrator account, if you do not have one
 
 ```bash
 aws configure sso
 ```
 
-Choose the delegated administrator account, an administrator role, and any profile name, for example `elevate-admin`.
+Choose the delegated administrator account, an administrator role, and any profile name.
 
 ### 3. Install Elevate
 
 ```bash
-aws-elevate install --profile elevate-admin
+aws-elevate install --profile <delegated-admin-profile>
 ```
+
+Replace `<delegated-admin-profile>` with the name of the profile from step 2.
 
 The command asks for the region, the three groups (by name), an e-mail for alerts and, optionally, the name of your organization. It shows a summary, asks you to confirm, creates the stack in about 3 minutes and configures your client.
 
@@ -137,7 +139,7 @@ The console needs the group **ids**, not the names: you find them in Identity Ce
 Tick the IAM acknowledgement, create the stack, then configure the client:
 
 ```bash
-aws-elevate setup --profile elevate-admin
+aws-elevate setup --profile <delegated-admin-profile>
 ```
 
 </details>
