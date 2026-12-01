@@ -44,16 +44,16 @@ Same need as [AWS TEAM](https://github.com/aws-samples/iam-identity-center-team)
 
 | | aws-elevate | AWS TEAM |
 |---|:---:|:---:|
-| **Access denied at expiry, even in sessions already open** | ✅ | ❌ [until the session expires](https://aws-samples.github.io/iam-identity-center-team/docs/overview/security.html) |
-| **Revoke effective in seconds** | ✅ ~10 s | ❌ |
+| **Access denied at expiry or revoke, even in sessions already open** | ✅ ~10 s | ❌ [until the session expires](https://aws-samples.github.io/iam-identity-center-team/docs/overview/security.html) |
 | **One CloudFormation stack** | ✅ | ❌ Amplify, SAML app, CloudTrail Lake |
-| **Near-zero cost when idle** | ✅ | ❌ |
+| **Near-zero cost when idle** | ✅ | ❌ CloudTrail Lake |
 | **No hosted web app to run** | ✅ local UI | ❌ Amplify |
 | **CLI** | ✅ | ❌ |
 | **Several approver groups per rule** | 🔜 planned | ✅ |
 | **Scheduled start** | 🔜 planned | ✅ |
 | **Session activity per request** | 🔜 planned | ✅ CloudTrail Lake |
 | **Slack notifications built in** | ❌ via EventBridge | ✅ |
+| **Approve from any browser, no install** | ❌ | ✅ |
 
 Every access gets its own permission set with the expiry written in its policy, so AWS itself denies the calls: nothing depends on a session running out.
 
