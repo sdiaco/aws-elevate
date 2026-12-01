@@ -27,7 +27,34 @@
 
 Everything runs in your AWS organization. Every request is kept in a history you can read and export.
 
-<p align="center"><img src="docs/images/requests.png" alt="The requests page: active and pending accesses, with the account and the time left" width="900"></p>
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/images/demo-dark.gif">
+    <img src="docs/images/demo-light.gif" alt="Alice asks for read-only access to production, Bob approves it, and Alice opens the AWS console with the temporary JIT role" width="900">
+  </picture>
+</p>
+
+<p align="center"><a href="docs/demo.md">Watch the full walkthrough</a> (2.5 minutes)</p>
+
+---
+
+## Why aws-elevate
+
+Same need as [AWS TEAM](https://github.com/aws-samples/iam-identity-center-team) (AWS's open-source sample for temporary elevated access), built around one promise: **when access ends, it really ends.**
+
+| | aws-elevate | AWS TEAM |
+|---|:---:|:---:|
+| **Access denied at expiry or revoke, even in sessions already open** | ✅ ~10 s | ❌ [until the session expires](https://aws-samples.github.io/iam-identity-center-team/docs/overview/security.html) |
+| **One CloudFormation stack** | ✅ | ❌ Amplify, SAML app, CloudTrail Lake |
+| **Near-zero cost when idle** | ✅ | ❌ CloudTrail Lake |
+| **No hosted web app to run** | ✅ local UI | ❌ Amplify |
+| **CLI** | ✅ | ❌ |
+| **Several approver groups per rule** | [🔜 planned](https://github.com/sdiaco/aws-elevate/issues/164) | ✅ |
+| **Scheduled start** | [🔜 planned](https://github.com/sdiaco/aws-elevate/issues/165) | ✅ |
+| **Session activity per request** | [🔜 planned](https://github.com/sdiaco/aws-elevate/issues/166) | ✅ CloudTrail Lake |
+| **Slack notifications built in** | ❌ via EventBridge | ✅ |
+
+Every access gets its own permission set with the expiry written in its policy, so AWS itself denies the calls: nothing depends on a session running out.
 
 ---
 
@@ -90,8 +117,8 @@ Sign in to the delegated administrator account and open the link of your Identit
 
 | Region | |
 |---|---|
-| Europe (Ireland) `eu-west-1` | [Launch Stack](https://eu-west-1.console.aws.amazon.com/cloudformation/home?region=eu-west-1#/stacks/create/review?templateURL=https://aws-elevate-releases-eu-west-1.s3.eu-west-1.amazonaws.com/v0.1.1/elevate.yaml&stackName=elevate) |
-| US East (N. Virginia) `us-east-1` | [Launch Stack](https://us-east-1.console.aws.amazon.com/cloudformation/home?region=us-east-1#/stacks/create/review?templateURL=https://aws-elevate-releases-us-east-1.s3.us-east-1.amazonaws.com/v0.1.1/elevate.yaml&stackName=elevate) |
+| Europe (Ireland) `eu-west-1` | [Launch Stack](https://eu-west-1.console.aws.amazon.com/cloudformation/home?region=eu-west-1#/stacks/create/review?templateURL=https://aws-elevate-releases-eu-west-1.s3.eu-west-1.amazonaws.com/v0.1.2/elevate.yaml&stackName=elevate) |
+| US East (N. Virginia) `us-east-1` | [Launch Stack](https://us-east-1.console.aws.amazon.com/cloudformation/home?region=us-east-1#/stacks/create/review?templateURL=https://aws-elevate-releases-us-east-1.s3.us-east-1.amazonaws.com/v0.1.2/elevate.yaml&stackName=elevate) |
 
 Fill in the first two groups of parameters and leave the rest as they are:
 
@@ -126,6 +153,9 @@ aws elevate ui
 The interface opens in your browser. It runs on your computer and stops after 30 minutes without use.
 
 1. **Write the first rule** (admins). Who may ask, which permission set, on which accounts, for how long, and whether it needs approval. After you publish, it takes about 30 seconds to apply.
+
+   The permission set of a rule is the whole role for the task, not an addition to the requester's usual access: during the access the user works with that role only. If the task also needs their everyday permissions, create a permission set that holds both and use it in the rule.
+
 2. **Ask for access.** Pick the role, the duration and write a reason. Do not put personal data in the reason: everyone who reads the history sees it.
 3. **Use it.** When the access is ready, open it in the console or use the profile that Elevate writes for you:
 
@@ -134,17 +164,6 @@ The interface opens in your browser. It runs on your computer and stops after 30
    ```
 
 4. **Close it** when you are done, with **Revoke**. Otherwise it ends by itself.
-
-<details>
-<summary><strong>Screenshots</strong>: new request, rules</summary>
-
-<br>
-
-<img src="docs/images/new-request.png" alt="New request: pick one of the rules you may use" width="900">
-
-<img src="docs/images/rules.png" alt="Rules page for admins: who can request what, where, for how long and with which approval" width="900">
-
-</details>
 
 Everything also works from the terminal: `aws elevate request`, `status`, `approve`, `revoke`, `shell`. See `aws-elevate --help`.
 
@@ -208,6 +227,7 @@ make check      # lint and tests, as run before every push
 ```
 
 How to contribute: [Contributing](docs/contributing.md).
+What changed in each release: [Changelog](CHANGELOG.md).
 
 ## License
 

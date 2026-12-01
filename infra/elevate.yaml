@@ -53,7 +53,7 @@ Parameters:
       region (ReleaseBuckets).
   CodeKey:
     Type: String
-    Default: v0.1.1/lambda.zip
+    Default: v0.1.2/lambda.zip
     Description: Object key of the Lambda package in CodeBucket.
 
   AdminGroupId:
@@ -1607,8 +1607,7 @@ Resources:
       Value: !Sub https://${RestApi}.execute-api.${AWS::Region}.${AWS::URLSuffix}/api
 
   # ---------------------------------------------------------------------------
-  # Service permission sets. Not tagged jit: the engine cannot
-  # touch them.
+  # Service permission sets. Not tagged jit: the engine cannot touch them.
   # ---------------------------------------------------------------------------
   RequesterPs:
     Type: AWS::SSO::PermissionSet
@@ -1689,8 +1688,8 @@ Resources:
             Effect: Allow
             Action: [cloudtrail:LookupEvents, cloudtrail:DescribeTrails]
             Resource: "*"
-          # Update previews only: change sets of this stack from
-          # the official release bucket can be created and read, never applied.
+          # Update previews only: change sets of this stack from the official
+          # release bucket can be created and read, never applied.
           - Sid: ReadStackAndPreviews
             Effect: Allow
             Action:
@@ -1751,8 +1750,7 @@ Resources:
       TargetType: AWS_ACCOUNT
       TargetId: !Ref AWS::AccountId
 
-  # Auditors only read, but they still need a service permission set to call the API
-  #.
+  # Auditors only read, but they still need a service permission set to call the API.
   AuditorAssignment:
     Type: AWS::SSO::Assignment
     Condition: HasAuditors

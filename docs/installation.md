@@ -20,6 +20,14 @@ curl -fsSL https://raw.githubusercontent.com/sdiaco/aws-elevate/main/install.sh 
 
 The script downloads the executable for your system, checks its SHA-256 against the `checksums.txt` of the release and installs it in `~/.local/bin/aws-elevate`. If the checksum does not match, nothing is installed. Add `~/.local/bin` to your `PATH` if the script says so.
 
+Every file of a release (executables, `lambda.zip`, templates) has a signed build provenance: proof that the release workflow of this repository built it from a given commit. To check a file you downloaded, with the [GitHub CLI](https://cli.github.com):
+
+```bash
+gh attestation verify aws-elevate_linux_amd64 --repo sdiaco/aws-elevate
+```
+
+Releases up to 0.1.1 have no provenance.
+
 | Variable | Effect |
 |---|---|
 | `VERSION=<x.y.z>` | installs that version instead of the latest |

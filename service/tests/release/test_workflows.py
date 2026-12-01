@@ -63,8 +63,19 @@ def test_only_the_release_job_gets_an_aws_token_or_writes_contents():
             perms = job.get("permissions", {})
             if (path.name, name) == ("release.yml", "release"):
                 assert perms["id-token"] == "write" and perms["contents"] == "write"
+                assert perms["attestations"] == "write"
             else:
                 assert "id-token" not in perms and perms.get("contents", "read") == "read"
+                assert "attestations" not in perms
+
+
+def test_the_release_attests_every_published_file():
+    release = load(ROOT / ".github/workflows/release.yml")["jobs"]["release"]
+    names = [s.get("uses", "").split("@")[0] for s in release["steps"]]
+    attest = names.index("actions/attest-build-provenance")
+    step = release["steps"][attest]
+    assert step["with"]["subject-checksums"].endswith("/checksums.txt")
+    assert "dev/build.sh" in release["steps"][attest - 1]["run"]
 
 
 def test_the_release_runs_only_on_main():
