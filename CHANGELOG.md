@@ -13,6 +13,7 @@ What changed in each release, for people who install and use aws-elevate. Versio
 ### Documentation
 - The README says that a rule's permission set is the whole role for the task, not an addition to the requester's usual access.
 - A comparison with AWS TEAM.
+- An animated demo of the interface, in light and dark theme, replaces the old screenshots.
 
 ## 0.1.1 (2026-11-30)
 
