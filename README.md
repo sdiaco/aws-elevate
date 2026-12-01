@@ -34,9 +34,7 @@ Everything runs in your AWS organization. Every request is kept in a history you
   </picture>
 </p>
 
-The full walkthrough (2.5 minutes): request, approval, the AWS console with the temporary role, revoke, history and a new rule.
-
-https://github.com/user-attachments/assets/8f352969-143c-4eca-bea0-a62a628e4064
+<p align="center"><a href="docs/demo.md">Watch the full walkthrough</a> (2.5 minutes)</p>
 
 ---
 
