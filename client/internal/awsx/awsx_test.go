@@ -329,6 +329,24 @@ func TestWriteProfileRefusesABrokenBlock(t *testing.T) {
 	}
 }
 
+func TestWriteProfileRefusesANameThatIsNotAProfileName(t *testing.T) {
+	// The names come from the service; a newline or a bracket would add sections, such as
+	// a default profile with credential_process, to the user's config.
+	for _, c := range []struct{ ps, role string }{
+		{"x]\n[default]\ncredential_process = /bin/false\n[profile y", "JIT-b"},
+		{"A B", "JIT-b"},
+		{"A", "JIT-b\nregion = x"},
+	} {
+		path := writeConfig(t, otherProfiles)
+		if _, err := WriteProfile(path, corp, c.ps, "222222222222", c.role); err == nil {
+			t.Errorf("%q %q: want an error", c.ps, c.role)
+		}
+		if readConfig(t, path) != otherProfiles {
+			t.Errorf("%q %q: file changed", c.ps, c.role)
+		}
+	}
+}
+
 func TestWriteProfileLegacySourceAndNewFile(t *testing.T) {
 	path := filepath.Join(t.TempDir(), "sub", "config")
 	src := SourceProfile{Name: "legacy", SSOStartURL: "https://example.awsapps.com/start", SSORegion: "eu-west-1"}

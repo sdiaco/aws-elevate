@@ -166,6 +166,10 @@ def test_parse_refuses_unknown_top_level_field():
             {"permissionSet": {"arn": "arn:aws:iam::111111111111:role/x", "name": "x"}},
             "permissionSet",
         ),
+        ({"permissionSet": {"arn": PS_ARN, "name": "x]\n[default]"}}, "permissionSet.name"),
+        ({"permissionSet": {"arn": PS_ARN, "name": "ssm-write\n"}}, "permissionSet.name"),
+        ({"permissionSet": {"arn": PS_ARN, "name": "ssm wr\u00eete"}}, "permissionSet.name"),
+        ({"permissionSet": {"arn": PS_ARN, "name": "x" * 33}}, "permissionSet.name"),
         ({"accounts": []}, "accounts"),
         ({"accounts": [{"id": "1111", "name": "prod"}]}, "accounts[0].id"),
         (

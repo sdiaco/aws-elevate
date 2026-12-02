@@ -66,6 +66,12 @@ def _rule_errors(rule: Rule, source: SourcePs | None) -> list[dict]:
             "Elevate* service sets): choose another one"
         )
         return [_entry(rule.id, "reserved", message, "permissionSet")]
+    if source.name != rule.permission_set.name:
+        message = (
+            f"permission set {rule.permission_set.arn} is named {source.name}, "
+            f"not {rule.permission_set.name}"
+        )
+        return [_entry(rule.id, "invalid", message, "permissionSet")]
     # Same check the engine runs at activation.
     limits = check_limits(
         build_inline(source.inline, _SAMPLE_EXPIRY),
