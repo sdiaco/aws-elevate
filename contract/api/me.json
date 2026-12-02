@@ -12,7 +12,7 @@
     "roles": [
       "admin"
     ],
-    "infraVersion": "0.1.2",
+    "infraVersion": "0.1.3",
     "minClient": "0.0.1",
     "organizationName": "Example Corp",
     "limits": {
