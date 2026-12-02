@@ -16,7 +16,7 @@
   Helps implement privileged-access controls for <strong>NIS2</strong>, <strong>DORA</strong> and <strong>GDPR</strong> · <a href="docs/security.md">Security and compliance</a>
 </p>
 
-> **Status:** early release (0.x), maintained by one person and used in production by the author. Read [Security and compliance](docs/security.md) and try it in a test organization before you rely on it.
+> **Status:** early release (0.x). Elevate runs in production for its author, every release passes end-to-end tests on a real AWS organization, and releases are signed. As with any access tool, we recommend trying it in a test organization first. Questions or something unclear? [Open an issue](https://github.com/sdiaco/aws-elevate/issues/new/choose).
 
 ---
 
