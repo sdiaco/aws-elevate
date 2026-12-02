@@ -6,6 +6,10 @@
 </p>
 
 <p align="center">
+  <a href="https://diaco.dev/aws-elevate/"><strong>Website</strong></a> · <a href="https://diaco.dev/aws-elevate/docs/">Documentation</a>
+</p>
+
+<p align="center">
   <a href="https://github.com/sdiaco/aws-elevate/releases/latest"><img alt="Release" src="https://img.shields.io/github/v/release/sdiaco/aws-elevate?sort=semver"></a>
   <a href="https://github.com/sdiaco/aws-elevate/actions/workflows/check.yml"><img alt="Check" src="https://github.com/sdiaco/aws-elevate/actions/workflows/check.yml/badge.svg?branch=develop"></a>
   <a href="LICENSE"><img alt="License: Apache-2.0" src="https://img.shields.io/badge/license-Apache--2.0-blue"></a>
