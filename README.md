@@ -6,6 +6,10 @@
 </p>
 
 <p align="center">
+  <a href="https://diaco.dev/aws-elevate/"><strong>Website</strong></a> · <a href="https://diaco.dev/aws-elevate/docs/">Documentation</a>
+</p>
+
+<p align="center">
   <a href="https://github.com/sdiaco/aws-elevate/releases/latest"><img alt="Release" src="https://img.shields.io/github/v/release/sdiaco/aws-elevate?sort=semver"></a>
   <a href="https://github.com/sdiaco/aws-elevate/actions/workflows/check.yml"><img alt="Check" src="https://github.com/sdiaco/aws-elevate/actions/workflows/check.yml/badge.svg?branch=develop"></a>
   <a href="LICENSE"><img alt="License: Apache-2.0" src="https://img.shields.io/badge/license-Apache--2.0-blue"></a>
@@ -15,6 +19,8 @@
 <p align="center">
   Helps implement privileged-access controls for <strong>NIS2</strong>, <strong>DORA</strong> and <strong>GDPR</strong> · <a href="docs/security.md">Security and compliance</a>
 </p>
+
+> **Status:** early release (0.x). Elevate runs in production for its author, every release passes end-to-end tests on a real AWS organization, and releases are signed. As with any access tool, we recommend trying it in a test organization first. Questions or something unclear? [Open an issue](https://github.com/sdiaco/aws-elevate/issues/new/choose).
 
 ---
 
@@ -88,19 +94,21 @@ aws-elevate --version
 
 The script checks the SHA-256 of the download and installs `aws-elevate` in `~/.local/bin`.
 
-### 2. Create a profile for the delegated administrator account
+### 2. Create a profile for the delegated administrator account, if you do not have one
 
 ```bash
 aws configure sso
 ```
 
-Choose the delegated administrator account, an administrator role, and any profile name, for example `elevate-admin`.
+Choose the delegated administrator account, an administrator role, and any profile name.
 
 ### 3. Install Elevate
 
 ```bash
-aws-elevate install --profile elevate-admin
+aws-elevate install --profile <delegated-admin-profile>
 ```
+
+Replace `<delegated-admin-profile>` with the name of the profile from step 2.
 
 The command asks for the region, the three groups (by name), an e-mail for alerts and, optionally, the name of your organization. It shows a summary, asks you to confirm, creates the stack in about 3 minutes and configures your client.
 
@@ -117,8 +125,8 @@ Sign in to the delegated administrator account and open the link of your Identit
 
 | Region | |
 |---|---|
-| Europe (Ireland) `eu-west-1` | [Launch Stack](https://eu-west-1.console.aws.amazon.com/cloudformation/home?region=eu-west-1#/stacks/create/review?templateURL=https://aws-elevate-releases-eu-west-1.s3.eu-west-1.amazonaws.com/v0.1.2/elevate.yaml&stackName=elevate) |
-| US East (N. Virginia) `us-east-1` | [Launch Stack](https://us-east-1.console.aws.amazon.com/cloudformation/home?region=us-east-1#/stacks/create/review?templateURL=https://aws-elevate-releases-us-east-1.s3.us-east-1.amazonaws.com/v0.1.2/elevate.yaml&stackName=elevate) |
+| Europe (Ireland) `eu-west-1` | [Launch Stack](https://eu-west-1.console.aws.amazon.com/cloudformation/home?region=eu-west-1#/stacks/create/review?templateURL=https://aws-elevate-releases-eu-west-1.s3.eu-west-1.amazonaws.com/v0.1.3/elevate.yaml&stackName=elevate) |
+| US East (N. Virginia) `us-east-1` | [Launch Stack](https://us-east-1.console.aws.amazon.com/cloudformation/home?region=us-east-1#/stacks/create/review?templateURL=https://aws-elevate-releases-us-east-1.s3.us-east-1.amazonaws.com/v0.1.3/elevate.yaml&stackName=elevate) |
 
 Fill in the first two groups of parameters and leave the rest as they are:
 
@@ -135,7 +143,7 @@ The console needs the group **ids**, not the names: you find them in Identity Ce
 Tick the IAM acknowledgement, create the stack, then configure the client:
 
 ```bash
-aws-elevate setup --profile elevate-admin
+aws-elevate setup --profile <delegated-admin-profile>
 ```
 
 </details>

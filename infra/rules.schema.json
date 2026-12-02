@@ -31,7 +31,7 @@
           "required": ["arn", "name"],
           "properties": {
             "arn": {"type": "string", "pattern": "^arn:aws[a-z-]*:sso:::permissionSet/ssoins-[0-9a-f]+/ps-[0-9a-f]+$"},
-            "name": {"$ref": "#/definitions/text"}
+            "name": {"type": "string", "pattern": "^[A-Za-z0-9_+=,.@-]{1,32}$"}
           }
         },
         "accounts": {

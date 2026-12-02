@@ -13,6 +13,9 @@ SCHEMA_VERSION = 1
 MIN_SECONDS = 300
 MAX_SECONDS = 12 * 3600
 PS_ARN = re.compile(r"^arn:aws[a-z-]*:sso:::permissionSet/ssoins-[0-9a-f]+/ps-[0-9a-f]+$")
+# Identity Center permission set names; the client writes them into ~/.aws/config, so
+# anything else (a newline, a bracket) could add sections there.
+PS_NAME = re.compile(r"[\w+=,.@-]{1,32}", re.ASCII)
 _ACCOUNT_ID = re.compile(r"^[0-9]{12}$")
 _DOC_FIELDS = ("schemaVersion", "rules")
 _RULE_FIELDS = (
@@ -95,6 +98,8 @@ def _rule_errors(item) -> list[tuple[str | None, str]]:
     )
     if not errors and not PS_ARN.match(item["permissionSet"]["arn"]):
         errors.append(("permissionSet.arn", "is not a permission set ARN"))
+    if not errors and not PS_NAME.fullmatch(item["permissionSet"]["name"]):
+        errors.append(("permissionSet.name", "is not a permission set name"))
     errors += _account_errors(item["accounts"])
     errors += _duration_errors(item["duration"])
     errors += _approval_errors(item)

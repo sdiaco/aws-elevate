@@ -188,6 +188,17 @@ func TestPermissionSetContentsAreReadByTheServiceFromTheChosenName(t *testing.T)
 	}
 }
 
+func TestARulePanelReadsThePermissionSetAtItsARN(t *testing.T) {
+	// The rule grants the set at its ARN, whatever name the document gives it.
+	h, _ := rulesHarness()
+	h.get(t, "/rules/ps-permissions?arn=arn:aws:sso:::permissionSet/ssoins-1/ps-9")
+	if !slices.Contains(h.svc.calls, "ps permissions arn:aws:sso:::permissionSet/ssoins-1/ps-9") {
+		t.Errorf("calls %v", h.svc.calls)
+	}
+	out := h.get(t, "/rules/ps-permissions?arn=arn:aws:sso:::permissionSet/ssoins-1/ps-404")
+	contains(t, out, "no permission set arn:aws:sso:::permissionSet/ssoins-1/ps-404 in Identity Center")
+}
+
 func postedRule(id string) url.Values {
 	return url.Values{
 		"orig": {""}, "id": {id}, "group": {"g-dev"}, "ps": {"db-admin"},
@@ -434,7 +445,8 @@ func TestARuleOpensInThePanelWithItsDecisions(t *testing.T) {
 		"old-ps is no longer in Identity Center")
 	lacks(t, out, `data-tab="permissions"`) // its permission set is gone
 	part := h.get(t, "/rules/panel?id=ssm-dev")
-	contains(t, part, `<section class="split-panel" data-panel-slot`, `data-load="/rules/ps-permissions?ps=`)
+	contains(t, part, `<section class="split-panel" data-panel-slot`,
+		`data-load="/rules/ps-permissions?arn=arn:aws:sso:::permissionSet/ssoins-1/ps-1"`)
 	lacks(t, part, `class="nav"`)
 	contains(t, h.get(t, "/rules/panel?id=nope"), "no such rule")
 	contains(t, h.get(t, "/rules?open=nope"), "No rule nope")

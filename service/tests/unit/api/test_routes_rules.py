@@ -362,6 +362,15 @@ def test_a_reserved_permission_set_cannot_be_a_source(make, fx, name):
     assert name in body["errors"][0]["message"]
 
 
+def test_a_permission_set_name_must_match_the_one_at_the_arn(make, fx):
+    # The UI and the grants show the name; the engine uses the ARN. They must agree.
+    routes, _ = make(fx.source_ps(arn=DOC_ARN, name="db-admin"))
+    body = routes.check(fx.ADMIN, {"doc": VALID_DOC})
+    assert body["valid"] is False
+    assert {(e["code"], e["field"]) for e in body["errors"]} == {("invalid", "permissionSet")}
+    assert "is named db-admin, not ssm-write" in body["errors"][0]["message"]
+
+
 def test_a_reserved_account_cannot_be_a_target(make, fx):
     # The management account and the service account: a grant there could tamper with
     # aws-elevate itself.

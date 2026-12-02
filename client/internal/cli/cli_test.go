@@ -1082,6 +1082,27 @@ func TestApproveAsksForConfirmation(t *testing.T) {
 	}
 }
 
+func TestServiceTextCannotDriveTheTerminal(t *testing.T) {
+	h := newHarness(t)
+	h.setUp(t)
+	h.svc.grant = grantFor("x")
+	h.svc.grant.State = api.StatePending
+	h.svc.grant.Reason = "fix\r\x1b[1A\x1b[2K  Access ReadOnly\u202e"
+	h.svc.grant.Requester.UserName = "user@example.com\x1b[2K"
+	h.svc.grant.Actions = []string{"view", "approve", "reject"}
+	h.svc.lists = map[string][]api.Grant{"mine": nil, "approvable": {h.svc.grant}}
+	h.typing("n\n")
+	h.run("approve", "pend000001", "--profile", "work")
+	h.run("status", "--profile", "work")
+	out := h.out.String()
+	if strings.ContainsAny(out, "\r\x1b\u202e") {
+		t.Errorf("control characters reached the terminal: %q", out)
+	}
+	if !strings.Contains(out, "fix") || !strings.Contains(out, "user@example.com") || !strings.Contains(out, "REASON") {
+		t.Errorf("text or status table missing: %q", out)
+	}
+}
+
 func TestRevokeAsksForConfirmation(t *testing.T) {
 	h := newHarness(t)
 	h.setUp(t)

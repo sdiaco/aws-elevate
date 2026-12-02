@@ -2,6 +2,17 @@
 
 What changed in each release, for people who install and use aws-elevate. Versions follow [semantic versioning](https://semver.org). Every release is on the [releases page](https://github.com/sdiaco/aws-elevate/releases); update the client with `aws-elevate update` and the infrastructure from **Updates** in `aws elevate ui`.
 
+## 0.1.3 (2026-12-02)
+
+### Security
+- Permission set names in rules follow the Identity Center naming format, checked by the service and by the client before they reach the AWS configuration file. Checking rules also compares each name with the permission set it points to, and the **Permissions** tab finds permission sets by ARN.
+- Request reasons accept plain text only, and the client shows text written by other users as plain text in the terminal.
+- When `aws-elevate update` cannot replace the executable, it keeps the checked download in a private temporary folder.
+
+### Documentation
+- The README states the project status.
+- A code of conduct (Contributor Covenant 2.1).
+
 ## 0.1.2 (2026-12-01)
 
 ### Added

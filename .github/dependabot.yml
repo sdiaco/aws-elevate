@@ -1,7 +1,8 @@
 # Monthly version updates, one grouped pull request per ecosystem, against develop.
 # The cooldown keeps every proposed release at least two weeks old, as AGENTS.md asks
-# for pinned actions. Prefixes match the Conventional Commits scopes that CI checks on
-# the pull request title.
+# for pinned actions. It does not cover transitive dependencies (botocore under boto3):
+# check their release dates in the lock diff before merging. Prefixes match the
+# Conventional Commits scopes that CI checks on the pull request title.
 version: 2
 updates:
   - package-ecosystem: github-actions
@@ -35,6 +36,9 @@ updates:
     target-branch: develop
     schedule:
       interval: monthly
+    # Update only uv.lock: pyproject.toml states the oldest boto3 the code supports,
+    # which a newer release does not change.
+    versioning-strategy: lockfile-only
     cooldown:
       default-days: 14
     commit-message:
