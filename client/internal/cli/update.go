@@ -109,10 +109,16 @@ func infraVersion(ctx context.Context, e *Env, profile string) (string, error) {
 	return me.InfraVersion, nil
 }
 
-// savedForManualInstall keeps the checked executable in the temporary folder and says how
-// to install it with the rights the folder needs.
+// savedForManualInstall keeps the checked executable in a new private folder and says how
+// to install it with the rights the folder needs. The temporary folder is shared by every
+// user on Linux: a fixed name there could be created first by someone else, who could then
+// change the file between the checksum check and the sudo install.
 func savedForManualInstall(e *Env, v, exe string, data []byte, cause error) error {
-	saved := filepath.Join(e.TempDir, "aws-elevate-"+v)
+	dir, err := os.MkdirTemp(e.TempDir, "aws-elevate-")
+	if err != nil {
+		return fmt.Errorf("%v; saving the download in %s failed too: %w", cause, e.TempDir, err)
+	}
+	saved := filepath.Join(dir, "aws-elevate-"+v)
 	if err := os.WriteFile(saved, data, 0o755); err != nil {
 		return fmt.Errorf("%v; saving the download to %s failed too: %w", cause, saved, err)
 	}

@@ -125,12 +125,22 @@ func TestUpdateInAReadOnlyFolderSavesTheFileAndSaysWhatToRun(t *testing.T) {
 	}
 	t.Cleanup(func() { os.Chmod(dir, 0o755) })
 
+	// Another local user may have created the predictable name first: it must stay untouched.
+	planted := filepath.Join(h.env.TempDir, "aws-elevate-0.1.0")
+	if err := os.WriteFile(planted, []byte("planted"), 0o666); err != nil {
+		t.Fatal(err)
+	}
+
 	if code := h.run("update", "--yes", "--profile", "work"); code != 1 {
 		t.Fatalf("exit %d", code)
 	}
-	saved := filepath.Join(h.env.TempDir, "aws-elevate-0.1.0")
-	if content(t, exe) != "old" || content(t, saved) != "client 0.1.0" {
-		t.Fatalf("exe %q", content(t, exe))
+	_, after, _ := strings.Cut(h.errOut.String(), "sudo install -m 0755 ")
+	saved, _, _ := strings.Cut(after, " ")
+	if content(t, exe) != "old" || content(t, saved) != "client 0.1.0" || content(t, planted) != "planted" {
+		t.Fatalf("exe %q, saved %q", content(t, exe), saved)
+	}
+	if info, err := os.Stat(filepath.Dir(saved)); err != nil || filepath.Dir(saved) == h.env.TempDir || info.Mode().Perm() != 0o700 {
+		t.Errorf("saved in %s, not in a private folder of its own", filepath.Dir(saved))
 	}
 	if want := "sudo install -m 0755 " + saved + " " + exe; !strings.Contains(h.errOut.String(), want) {
 		t.Errorf("stderr %s\nwant %s", h.errOut, want)
