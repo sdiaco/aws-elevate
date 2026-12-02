@@ -42,7 +42,7 @@ Releases up to 0.1.1 have no provenance.
 `aws-elevate install` asks for what it needs. Each answer can be given as a flag instead, and `--yes` answers yes to the confirmations, for a script:
 
 ```bash
-aws-elevate install --profile elevate-admin --region eu-west-1 \
+aws-elevate install --profile <delegated-admin-profile> --region eu-west-1 \
   --admin-group Admins --requester-group Developers \
   --email alerts@example.com --yes
 ```
@@ -109,7 +109,7 @@ E-mails reach whoever is subscribed to the topic, not the members of the Identit
 To subscribe an address, with an administrator profile of the delegated administrator account (Elevate's own roles cannot) and the default stack name `elevate`:
 
 ```bash
-aws sns subscribe --profile elevate-admin --region <region> \
+aws sns subscribe --profile <delegated-admin-profile> --region <region> \
   --topic-arn arn:aws:sns:<region>:<account>:elevate-approvals \
   --protocol email --notification-endpoint approvers@example.com
 ```
