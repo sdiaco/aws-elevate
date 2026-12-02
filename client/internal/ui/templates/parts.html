@@ -117,7 +117,7 @@
 {{if .PSMissing}}<div class="alert error" role="status">The permission set {{$r.PermissionSet.Name}} is no longer in Identity Center: edit the rule and choose another one.</div>{{end}}
 <div class="box"><h3>Details</h3>{{template "rule-kv" .}}</div>
 </div>
-{{if not .PSMissing}}<div role="tabpanel" data-tabpanel="permissions" data-load="/rules/ps-permissions?ps={{$r.PermissionSet.Name}}" hidden><div class="box" data-load-target><p class="muted">Loading…</p></div></div>{{end}}
+{{if not .PSMissing}}<div role="tabpanel" data-tabpanel="permissions" data-load="/rules/ps-permissions?arn={{$r.PermissionSet.Arn}}" hidden><div class="box" data-load-target><p class="muted">Loading…</p></div></div>{{end}}
 </div></div>{{end}}
 
 {{define "version-panel"}}{{$v := .Info}}<div class="split-panel-head"><h2>Version {{$v.Number}}</h2>{{if eq $v.Number .Current}}<span class="tag">in use</span>{{end}}{{if not $v.Valid}} <span class="tag">not valid</span>{{end}}

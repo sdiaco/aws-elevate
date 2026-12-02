@@ -388,18 +388,23 @@ func (a *App) readChoices(ctx context.Context, v *ruleView, refresh bool) error 
 	return err
 }
 
-// psPermissions is "What it contains" of the permission set named in the form, read by the
-// service: the name comes from the cached list, the content never does.
+// psPermissions is "What it contains" of a permission set, read by the service: the rule
+// form names it by its name (the field holds the name), a saved rule by its ARN, which is
+// what the rule grants. The set must be in the cached list; its content never comes from it.
 func (a *App) psPermissions(w http.ResponseWriter, r *http.Request) {
-	name := r.URL.Query().Get("ps")
+	name, arn := r.URL.Query().Get("ps"), r.URL.Query().Get("arn")
 	sets, err := a.Admin.PermissionSets(r.Context(), false)
 	if err != nil {
 		partError(w, err)
 		return
 	}
-	i := slices.IndexFunc(sets, func(ps awsx.Named) bool { return ps.Name == name })
+	match, what := func(ps awsx.Named) bool { return ps.Name == name }, name
+	if arn != "" {
+		match, what = func(ps awsx.Named) bool { return ps.ID == arn }, arn
+	}
+	i := slices.IndexFunc(sets, match)
 	if i < 0 {
-		partError(w, fmt.Errorf("no permission set %s in Identity Center: choose one from the list", name))
+		partError(w, fmt.Errorf("no permission set %s in Identity Center: choose one from the list", what))
 		return
 	}
 	p, err := a.Service.PermissionSetPermissions(r.Context(), sets[i].ID)

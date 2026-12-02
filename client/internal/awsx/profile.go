@@ -6,6 +6,7 @@ import (
 	"io/fs"
 	"os"
 	"path/filepath"
+	"regexp"
 	"strings"
 )
 
@@ -33,10 +34,17 @@ const (
 	blockEnd   = "# <<< aws-elevate <<<"
 )
 
+// profileWord is what a permission set name, an account id or a role name may contain.
+// These come from the service; a newline or a bracket would add sections to the file.
+var profileWord = regexp.MustCompile(`^[A-Za-z0-9_+=,.@-]+$`)
+
 // WriteProfile adds or replaces the grant profile in the managed block of the CLI config
 // file at path and leaves every line outside the block as it was.
 func WriteProfile(path string, src SourceProfile, sourcePs, account, role string) (string, error) {
 	name := ProfileName(sourcePs, account)
+	if !profileWord.MatchString(name) || !profileWord.MatchString(role) {
+		return "", fmt.Errorf("the service sent a permission set %q, account %q or role %q that cannot go in a CLI profile; %s was not changed", sourcePs, account, role, path)
+	}
 	data, err := os.ReadFile(path)
 	if err != nil && !errors.Is(err, fs.ErrNotExist) {
 		return "", fmt.Errorf("read %s: %w", path, err)
