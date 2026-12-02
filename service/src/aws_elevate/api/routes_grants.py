@@ -8,6 +8,7 @@ import base64
 import binascii
 import json
 import logging
+import unicodedata
 from collections.abc import Callable
 from datetime import UTC, datetime, timedelta
 
@@ -55,10 +56,21 @@ def _text(body: dict, key: str) -> str:
     return value.strip()
 
 
+# Bidirectional overrides and isolates: they reorder how the text around them is shown.
+_BIDI = frozenset("\u061c\u200e\u200f\u202a\u202b\u202c\u202d\u202e\u2066\u2067\u2068\u2069")
+
+
+def _hidden_control(c: str) -> bool:
+    """A character that would move a terminal's cursor or reorder text in the approver's view."""
+    return (unicodedata.category(c) == "Cc" and c not in "\t\n\r") or c in _BIDI
+
+
 def _reason(body: dict) -> str:
     reason = _text(body, "reason")
     if len(reason) > MAX_REASON_CHARS:
         raise _invalid(f"reason must be at most {MAX_REASON_CHARS} characters")
+    if any(_hidden_control(c) for c in reason):
+        raise _invalid("reason must not contain control characters")
     return reason
 
 

@@ -667,3 +667,17 @@ def test_revoke_reason_over_500_characters_is_refused(make, fx):
     err = error_of(lambda: routes.revoke(fx.REQUESTER, "abcde23456", {"reason": "r" * 501}))
     assert err.code == "invalid_request"
     assert table.transitions == []
+
+
+@pytest.mark.parametrize("bad", ["fix\x1b[2K", "fix\x00", "fix\x9b1A", "fix‮"])
+def test_request_reason_with_control_characters_is_refused(make, fx, bad):
+    routes, table, _ = make()
+    err = error_of(lambda: routes.create(fx.REQUESTER, {**REQUEST, "reason": bad}))
+    assert (err.status, err.code) == (400, "invalid_request")
+    assert table.grants == {}
+
+
+def test_request_reason_keeps_line_breaks_and_tabs(make, fx):
+    routes, _, _ = make()
+    reason = "incident 42\r\n\tsee ticket"
+    assert routes.create(fx.REQUESTER, {**REQUEST, "reason": reason})["grant"]["reason"] == reason
