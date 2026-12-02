@@ -7,6 +7,7 @@ import (
 	"slices"
 	"strings"
 	"text/tabwriter"
+	"unicode"
 
 	"github.com/sdiaco/aws-elevate/client/internal/api"
 	"github.com/sdiaco/aws-elevate/client/internal/awsx"
@@ -90,8 +91,8 @@ func printGrants(e *Env, grants []api.Grant, withCommand bool) {
 		if g.State == api.StatePending {
 			until = g.ApprovalExpiresAt // when the request times out
 		}
-		fmt.Fprintf(w, "  %s\t%s\t%s\t%s\t%s\t%s\t%s", g.ID, state, rule, g.Account,
-			g.Requester.UserName, when(until), g.Reason)
+		fmt.Fprintf(w, "  %s\t%s\t%s\t%s\t%s\t%s\t%s", g.ID, state, safe(rule), g.Account,
+			safe(g.Requester.UserName), when(until), safe(g.Reason))
 		if withCommand {
 			fmt.Fprintf(w, "\taws elevate approve %s", g.ID)
 		}
@@ -291,8 +292,8 @@ func confirmOn(e *Env, g *api.Grant, question string, yes bool) error {
 		if g.DurationSeconds > 0 {
 			access += ", " + short(g.DurationSeconds)
 		}
-		fmt.Fprintf(u.Writer(), "  %s   %s\n  %s   %s\n  %s   %s\n\n", u.Dim("Requester"), g.Requester.UserName,
-			u.Dim("Access   "), access, u.Dim("Reason   "), g.Reason)
+		fmt.Fprintf(u.Writer(), "  %s   %s\n  %s   %s\n  %s   %s\n\n", u.Dim("Requester"), safe(g.Requester.UserName),
+			u.Dim("Access   "), safe(access), u.Dim("Reason   "), safe(g.Reason))
 	}
 	ok, err := u.Confirm(question, yes)
 	if err != nil {
@@ -325,4 +326,15 @@ func shellEnv(environ []string, profile string) []string {
 		return slices.ContainsFunc(drop, func(p string) bool { return strings.HasPrefix(kv, p) })
 	})
 	return append(env, "AWS_PROFILE="+profile)
+}
+
+// safe replaces control and bidi characters in text other users wrote, such as a request
+// reason, so the text cannot move the cursor or rewrite lines printed before it.
+func safe(s string) string {
+	return strings.Map(func(r rune) rune {
+		if unicode.IsControl(r) || unicode.Is(unicode.Bidi_Control, r) {
+			return '\uFFFD'
+		}
+		return r
+	}, s)
 }

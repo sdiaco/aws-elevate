@@ -266,7 +266,7 @@ func (r *uninstallRun) openGrantsCheck(ctx context.Context, profile, done string
 	w := r.u.Writer()
 	r.u.Fail(fmt.Sprintf("%d open grant(s): revoke them first", len(open)), "")
 	for _, g := range open {
-		fmt.Fprintf(w, "    %s  %s  %s  %s\n", g.ID, g.Requester.UserName, g.Account, g.State)
+		fmt.Fprintf(w, "    %s  %s  %s  %s\n", g.ID, safe(g.Requester.UserName), g.Account, g.State)
 		fmt.Fprintf(w, "      %s\n", r.u.Dim(fmt.Sprintf("aws elevate revoke %s --reason \"uninstall\" --profile %s", g.ID, profile)))
 	}
 	return nil, exitCode(1)
