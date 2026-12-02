@@ -4,12 +4,10 @@ What changed in each release, for people who install and use aws-elevate. Versio
 
 ## 0.1.3 (2026-12-02)
 
-Security release: update the client and the infrastructure.
-
 ### Security
-- The service refuses a rule whose permission set name is not a valid Identity Center name (letters, digits and `+=,.@_-`, at most 32 characters), and the client never writes such a name into `~/.aws/config`. Before, a crafted name in a published rule could add lines to the requester's AWS config file. Checking rules also reports a rule whose permission set name differs from the real name of the permission set it points to, and the **Permissions** tab finds permission sets by ARN.
-- A request reason with control or bidirectional characters is refused, and the client replaces such characters in text written by other users (reason, user name, rule) before printing it. Before, a crafted reason could rewrite what an approver saw in the terminal before confirming.
-- When `aws-elevate update` cannot replace the executable, it saves the checked download in a new private folder instead of a fixed name in the shared temporary folder, where another local user could replace it before the suggested `sudo install`.
+- Permission set names in rules follow the Identity Center naming format, checked by the service and by the client before they reach the AWS configuration file. Checking rules also compares each name with the permission set it points to, and the **Permissions** tab finds permission sets by ARN.
+- Request reasons accept plain text only, and the client shows text written by other users as plain text in the terminal.
+- When `aws-elevate update` cannot replace the executable, it keeps the checked download in a private temporary folder.
 
 ### Documentation
 - The README states the project status.
