@@ -178,6 +178,7 @@ Resources:
     Properties:
       FunctionName: !Sub ${AWS::StackName}-precheck
       Runtime: python3.12
+      Architectures: [arm64]
       Handler: aws_elevate.precheck.handler.handler
       Role: !GetAtt PrecheckRole.Arn
       Timeout: 30
@@ -447,6 +448,7 @@ Resources:
     Properties:
       FunctionName: !Sub ${AWS::StackName}-engine
       Runtime: python3.12
+      Architectures: [arm64]
       Handler: aws_elevate.engine.handler.handler
       Role: !GetAtt EngineRole.Arn
       # Each Identity Center step has a 120 s budget; Step Functions retries the task.
@@ -585,6 +587,7 @@ Resources:
     Properties:
       FunctionName: !Sub ${AWS::StackName}-notify
       Runtime: python3.12
+      Architectures: [arm64]
       Handler: aws_elevate.notify.handler.handler
       Role: !GetAtt NotifyRole.Arn
       Timeout: 10
@@ -1486,11 +1489,13 @@ Resources:
     Properties:
       FunctionName: !Sub ${AWS::StackName}-api
       Runtime: python3.12
+      Architectures: [arm64]
       Handler: aws_elevate.api.handler.handler
       Role: !GetAtt ApiRole.Arn
       # API Gateway gives up after 29 s.
       Timeout: 29
-      MemorySize: 256
+      # CPU grows with memory: at 256 MB the first request after idle took about 4 s.
+      MemorySize: 1024
       Code:
         S3Bucket: !If [OfficialCode, !FindInMap [ReleaseBuckets, !Ref "AWS::Region", Bucket], !Ref CodeBucket]
         S3Key: !Ref CodeKey
