@@ -87,15 +87,18 @@ func keepNames(old, edited json.RawMessage) (json.RawMessage, error) {
 	if now.Group.ID == was.Group.ID {
 		now.Group.Name = was.Group.Name
 	}
-	if now.ApproverGroup != nil && was.ApproverGroup != nil && now.ApproverGroup.ID == was.ApproverGroup.ID {
-		now.ApproverGroup.Name = was.ApproverGroup.Name
-	}
-	for i, acc := range now.Accounts {
-		if j := slices.IndexFunc(was.Accounts, func(a api.Ref) bool { return a.ID == acc.ID }); j >= 0 {
-			now.Accounts[i].Name = was.Accounts[j].Name
+	keepRefNames(now.ApproverGroups, was.ApproverGroups)
+	keepRefNames(now.Accounts, was.Accounts)
+	return json.Marshal(now)
+}
+
+// keepRefNames gives each ref of now the name in was of the ref with the same id.
+func keepRefNames(now, was []api.Ref) {
+	for i, ref := range now {
+		if j := slices.IndexFunc(was, func(w api.Ref) bool { return w.ID == ref.ID }); j >= 0 {
+			now[i].Name = was[j].Name
 		}
 	}
-	return json.Marshal(now)
 }
 
 // touches are the rule ids the change rewrites; nil means every rule.
@@ -191,7 +194,7 @@ var formFields = map[string]struct{ ID, Label string }{
 	"accounts":                {"accounts", "Accounts"},
 	"group":                   {"group", "Who can request"},
 	"approval":                {"approval", "Approval"},
-	"approverGroup":           {"approver", "Who approves"},
+	"approverGroups":          {"approver", "Who approves"},
 	"duration":                {"default", "Duration"},
 	"duration.defaultSeconds": {"default", "Proposed duration"},
 	"duration.maxSeconds":     {"max", "Maximum duration"},

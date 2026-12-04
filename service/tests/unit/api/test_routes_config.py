@@ -73,6 +73,21 @@ def test_auditor_reads_the_content_of_a_version(fx, config):
     assert body["doc"] == DOC
 
 
+def test_a_version_with_one_approver_group_reads_in_the_current_format(fx):
+    rule = {"id": "ssm-prod", "approval": "manual", "approverGroup": {"id": "g-2", "name": "leads"}}
+    config = fx.FakeConfig(
+        version=1,
+        records=[fx.config_version(1)],
+        docs={1: {"schemaVersion": 1, "rules": [rule]}},
+    )
+    (read,) = ConfigRoutes(config).get(fx.ADMIN, "1")["doc"]["rules"]
+    assert read == {
+        "id": "ssm-prod",
+        "approval": "manual",
+        "approverGroups": [{"id": "g-2", "name": "leads"}],
+    }
+
+
 def test_content_that_is_not_json_is_null(fx, config):
     body = ConfigRoutes(config).get(fx.ADMIN, "3")
     assert body["doc"] is None

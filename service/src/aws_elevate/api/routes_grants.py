@@ -15,7 +15,7 @@ from datetime import UTC, datetime, timedelta
 from botocore.exceptions import ClientError
 
 from ..adapters.grants_table import Duplicate, StateConflict
-from ..core.authz import actions, can, decisions
+from ..core.authz import actions, approves, can, decisions
 from ..core.ids import new_grant_id
 from ..core.models import (
     APPROVAL_TIMEOUT_SECONDS,
@@ -138,11 +138,7 @@ class GrantRoutes:
             "configVersion": g.config_version,
             "requester": _principal(g.requester),
             "approver": _principal(g.approver),
-            "approverGroup": (
-                {"id": g.approver_group.id, "name": g.approver_group.name}
-                if g.approver_group
-                else None
-            ),
+            "approverGroups": [{"id": a.id, "name": a.name} for a in g.approver_groups],
             "sourcePs": {"arn": g.source_ps.arn, "name": g.source_ps.name},
             "account": g.account,
             "accountName": g.account_name,
@@ -237,7 +233,7 @@ class GrantRoutes:
             approval=rule.approval,
             config_version=version,
             requester=Principal(user_id=identity.user_id, user_name=identity.user_name),
-            approver_group=rule.approver_group,
+            approver_groups=rule.approver_groups,
             source_ps=rule.permission_set,
             account=account,
             account_name=next((a.name for a in rule.accounts if a.id == account), None),
@@ -406,7 +402,7 @@ class GrantRoutes:
 
     @staticmethod
     def _approves(identity: Identity, grant: Grant) -> bool:
-        return grant.approver_group is not None and grant.approver_group.id in identity.group_ids
+        return approves(identity, grant.approver_groups)
 
     def _by_months(self, start: str, end: str, cursor: dict | None, status: str | None):
         """Up to one page across the month partitions of the period, newest first."""

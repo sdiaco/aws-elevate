@@ -2,6 +2,7 @@
 api so the auditor sees them without any AWS permission of their own."""
 
 from ..core.models import ConfigVersion, Identity
+from ..core.rules import upgrade
 from .config_cache import ConfigUnavailable
 from .errors import ApiError, forbidden
 
@@ -40,4 +41,5 @@ class ConfigRoutes:
         if found is None:
             raise ApiError(404, "not_found", f"no rules version {number}")
         record, doc = found
-        return {"version": _version(record), "doc": doc}
+        # In the current format, so a change built on it can be published again.
+        return {"version": _version(record), "doc": upgrade(doc)}

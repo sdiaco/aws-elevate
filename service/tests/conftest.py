@@ -42,7 +42,7 @@ AUTO_RULE = Rule(
     default_seconds=3600,
     max_seconds=14400,
     approval=Approval.AUTO,
-    approver_group=None,
+    approver_groups=(),
     privileged=False,
 )
 MANUAL_RULE = dataclasses.replace(
@@ -50,7 +50,7 @@ MANUAL_RULE = dataclasses.replace(
     id="ssm-prod",
     accounts=(Account(id="222222222222", name="prod"),),
     approval=Approval.MANUAL,
-    approver_group=LEADS,
+    approver_groups=(LEADS,),
     privileged=True,
 )
 
@@ -69,7 +69,7 @@ def make_grant(**changes) -> Grant:
         approval=Approval.MANUAL,
         config_version=3,
         requester=Principal(user_id="u-1", user_name="user@example.com"),
-        approver_group=LEADS,
+        approver_groups=(LEADS,),
         source_ps=PermissionSetRef(arn=PS_ARN, name="ssm-write"),
         account="222222222222",
         duration_seconds=3600,

@@ -279,13 +279,13 @@ func TestRulesListShowsEveryRuleWithGroups(t *testing.T) {
 	h := adminHarness(t)
 	r := rule
 	r.Group = api.Ref{ID: "g-req", Name: "backend-devs"}
-	r.ApproverGroup = &api.Ref{ID: "g-lead", Name: "leads"}
+	r.ApproverGroups = []api.Ref{{ID: "g-lead", Name: "leads"}, {ID: "g-sec", Name: "security"}}
 	h.svc.rules = []api.Rule{r}
 	if code := h.run("admin", "rules", "list", "--profile", "work"); code != 0 {
 		t.Fatalf("exit %d: %s", code, h.errOut)
 	}
 	line := lineWith(h.out.String(), "ssm-prod")
-	for _, want := range []string{"backend-devs", "ssm-write", "prod (222222222222)", "1h (max 1h30m)", "manual by leads, privileged"} {
+	for _, want := range []string{"backend-devs", "ssm-write", "prod (222222222222)", "1h (max 1h30m)", "manual by leads, security, privileged"} {
 		if !strings.Contains(line, want) {
 			t.Fatalf("line misses %q: %s", want, line)
 		}

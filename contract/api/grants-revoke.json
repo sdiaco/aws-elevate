@@ -22,10 +22,12 @@
         "userId": "u-2",
         "userName": "lead@example.com"
       },
-      "approverGroup": {
-        "id": "g-lead",
-        "name": "leads"
-      },
+      "approverGroups": [
+        {
+          "id": "g-lead",
+          "name": "leads"
+        }
+      ],
       "sourcePs": {
         "arn": "arn:aws:sso:::permissionSet/ssoins-1/ps-1",
         "name": "ssm-write"

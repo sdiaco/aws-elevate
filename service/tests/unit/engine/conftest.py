@@ -33,7 +33,7 @@ RULE_DOC = {
     "accounts": [{"id": "111111111111", "name": "prod"}],
     "duration": {"defaultSeconds": 3600, "maxSeconds": 14400},
     "approval": "auto",
-    "approverGroup": None,
+    "approverGroups": [],
     "privileged": False,
 }
 
@@ -58,7 +58,7 @@ def make_grant(**changes) -> Grant:
         approval=Approval.AUTO,
         config_version=3,
         requester=Principal(user_id="u-1", user_name="user@example.com"),
-        approver_group=None,
+        approver_groups=(),
         source_ps=PermissionSetRef(arn=SRC_ARN, name="ssm-write"),
         account="111111111111",
         duration_seconds=3600,

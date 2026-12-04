@@ -27,10 +27,12 @@
             "maxSeconds": 7200
           },
           "approval": "manual",
-          "approverGroup": {
-            "id": "g-lead",
-            "name": "leads"
-          },
+          "approverGroups": [
+            {
+              "id": "g-lead",
+              "name": "leads"
+            }
+          ],
           "privileged": true
         }
       ]

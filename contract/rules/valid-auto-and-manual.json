@@ -22,7 +22,7 @@
         "maxSeconds": 14400
       },
       "approval": "auto",
-      "approverGroup": null,
+      "approverGroups": [],
       "privileged": false
     },
     {
@@ -50,10 +50,12 @@
         "maxSeconds": 14400
       },
       "approval": "manual",
-      "approverGroup": {
-        "id": "g-2222",
-        "name": "leads"
-      },
+      "approverGroups": [
+        {
+          "id": "g-2222",
+          "name": "leads"
+        }
+      ],
       "privileged": true
     }
   ]

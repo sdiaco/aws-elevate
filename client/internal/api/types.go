@@ -2,6 +2,7 @@ package api
 
 import (
 	"encoding/json"
+	"strings"
 	"time"
 )
 
@@ -16,6 +17,15 @@ type User struct {
 type Ref struct {
 	ID   string `json:"id"`
 	Name string `json:"name"`
+}
+
+// Names joins the names of refs with commas, in their order.
+func Names(refs []Ref) string {
+	names := make([]string, len(refs))
+	for i, r := range refs {
+		names[i] = r.Name
+	}
+	return strings.Join(names, ", ")
 }
 
 type PermissionSet struct {
@@ -67,7 +77,7 @@ type Grant struct {
 	ConfigVersion   int           `json:"configVersion"`
 	Requester       User          `json:"requester"`
 	Approver        *User         `json:"approver"`
-	ApproverGroup   *Ref          `json:"approverGroup"`
+	ApproverGroups  []Ref         `json:"approverGroups"`
 	SourcePs        PermissionSet `json:"sourcePs"`
 	Account         string        `json:"account"`
 	AccountName     string        `json:"accountName"` // the name when requested; empty for older grants
@@ -140,14 +150,14 @@ type Duration struct {
 }
 
 type Rule struct {
-	ID            string        `json:"id"`
-	Group         Ref           `json:"group"`
-	PermissionSet PermissionSet `json:"permissionSet"`
-	Accounts      []Ref         `json:"accounts"`
-	Duration      Duration      `json:"duration"`
-	Approval      string        `json:"approval"`
-	ApproverGroup *Ref          `json:"approverGroup"`
-	Privileged    bool          `json:"privileged"`
+	ID             string        `json:"id"`
+	Group          Ref           `json:"group"`
+	PermissionSet  PermissionSet `json:"permissionSet"`
+	Accounts       []Ref         `json:"accounts"`
+	Duration       Duration      `json:"duration"`
+	Approval       string        `json:"approval"`
+	ApproverGroups []Ref         `json:"approverGroups"`
+	Privileged     bool          `json:"privileged"`
 }
 
 type RuleList struct {

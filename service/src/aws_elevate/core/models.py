@@ -76,7 +76,7 @@ class Rule:
     default_seconds: int
     max_seconds: int
     approval: Approval
-    approver_group: Group | None
+    approver_groups: tuple[Group, ...]
     privileged: bool
 
 
@@ -88,7 +88,7 @@ class Grant:
     approval: Approval
     config_version: int
     requester: Principal
-    approver_group: Group | None
+    approver_groups: tuple[Group, ...]
     source_ps: PermissionSetRef
     account: str
     duration_seconds: int

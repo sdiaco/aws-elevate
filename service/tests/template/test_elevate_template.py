@@ -269,7 +269,13 @@ def test_everything_waits_for_the_precheck(name):
 def test_lambda_runtime_and_handler(name, handler):
     props = RESOURCES[name]["Properties"]
     assert props["Runtime"] == "python3.12"
+    assert props["Architectures"] == ["arm64"]
     assert props["Handler"] == handler
+
+
+def test_api_function_has_memory_for_a_fast_cold_start():
+    # Lambda CPU grows with memory; at 256 MB the first request after idle took ~4 s.
+    assert RESOURCES["ApiFunction"]["Properties"]["MemorySize"] == 1024
 
 
 def test_state_machine_definition_is_the_python_one():

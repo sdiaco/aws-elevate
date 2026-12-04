@@ -20,6 +20,8 @@
 {{/* A command to copy, shown where it must be easy to find. */}}
 {{define "command"}}<div class="command"><code>{{.}}</code>{{template "copy-button" .}}</div>{{end}}
 {{define "profile-command"}}{{template "command" (print "--profile " .)}}{{end}}
+{{/* In a table, several approver groups would widen the column: their names open on hover or focus, and stay in the page for the search. */}}
+{{define "approver-groups"}}{{if gt (len .) 1}}<span class="hint" tabindex="0">selected groups<span class="hint-tip" role="tooltip">{{range $i, $g := .}}{{if $i}} {{end}}<span>{{$g.Name}}</span>{{end}}</span></span>{{else}}{{names .}}{{end}}{{end}}
 {{define "copy-button"}}<button type="button" class="icon-btn" data-copy="{{.}}" aria-label="Copy" title="Copy"><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><rect x="5" y="5" width="9" height="9" rx="1"/><path d="M11 5V3a1 1 0 0 0-1-1H3a1 1 0 0 0-1 1v7a1 1 0 0 0 1 1h2"/></svg></button>{{end}}
 
 {{/* The request just sent, followed at the top of Requests. */}}
@@ -89,7 +91,7 @@
 <div><dt>Rule</dt><dd>{{$g.RuleID}} · config v{{$g.ConfigVersion}}</dd></div>
 <div><dt>Reason</dt><dd>{{$g.Reason}}</dd></div>
 <div><dt>Duration</dt><dd>{{short $g.DurationSeconds}}</dd></div>
-<div><dt>Approval</dt><dd>{{if eq $g.Approval "manual"}}{{with $g.ApproverGroup}}{{.Name}}{{end}}{{else}}Automatic{{end}}</dd></div>
+<div><dt>Approval</dt><dd>{{if eq $g.Approval "manual"}}{{names $g.ApproverGroups}}{{else}}Automatic{{end}}</dd></div>
 <div><dt>Requested</dt><dd>{{at $g.CreatedAt}}</dd></div>
 {{with $g.Approver}}{{if $g.RejectReason}}<div><dt>Rejected by</dt><dd>{{.UserName}}: {{$g.RejectReason}}</dd></div>{{else}}<div><dt>Approved by</dt><dd>{{.UserName}}{{if not $.ApprovedAt.IsZero}} · {{at $.ApprovedAt}}{{end}}</dd></div>{{end}}{{end}}
 {{if eq $g.State "pending"}}{{with $g.ApprovalExpiresAt}}<div><dt>Waits for an answer until</dt><dd>{{at .}}</dd></div>{{end}}{{end}}
@@ -164,7 +166,7 @@
 <aside class="box launch-summary"><h2>Summary</h2>
 <dl class="kv">
 <div><dt>Rule</dt><dd>{{.ID}}{{if .Privileged}} <span class="tag">privileged</span>{{end}}</dd></div>
-<div><dt>Approval</dt><dd>{{if eq .Approval "manual"}}Manual · {{with .ApproverGroup}}{{.Name}}{{end}}{{else}}Automatic{{end}}</dd></div>
+<div><dt>Approval</dt><dd>{{if eq .Approval "manual"}}Manual · {{names .ApproverGroups}}{{else}}Automatic{{end}}</dd></div>
 <div><dt>Account</dt><dd data-mirror="account" data-of="request">{{with checked $.Accounts.Items}}{{(index . 0).Name}} {{(index . 0).ID}}{{else}}-{{end}}</dd></div>
 <div><dt>Duration</dt><dd data-mirror="duration" data-of="request" data-empty="{{short .Duration.DefaultSeconds}} (default)">{{with $.Form.Duration}}{{.}}{{else}}{{short $.Rule.Duration.DefaultSeconds}} (default){{end}}</dd></div>
 <div><dt>Reason</dt><dd data-mirror="reason" data-of="request" class="clamp">{{or $.Form.Reason "-"}}</dd></div>
@@ -214,6 +216,14 @@
 {{with .Open}}<span class="card-open">{{template "open-grant" .}}</span>{{end}}
 </label>{{end}}</div>
 <p class="muted no-match" data-no-match hidden>No account matches.</p>
+<p class="muted no-match" data-more hidden></p></div>{{end}}
+
+{{define "group-cards"}}<div class="cards" data-limit="10">
+<div class="list-tools">{{if gt (len .Items) 1}}<input type="search" data-filter placeholder="Find a group" aria-label="Find a group">{{end}}<span class="muted" data-selected-count>Selected ({{len (checked .Items)}})</span></div>
+<div class="card-grid">{{range .Items}}<label class="card{{if .Checked}} selected{{end}}" data-item>
+<span class="card-head"><input type="checkbox" name="approver" value="{{.ID}}"{{if .Checked}} checked{{end}}><span class="card-name">{{.Name}}</span></span>
+</label>{{end}}</div>
+<p class="muted no-match" data-no-match hidden>No group matches.</p>
 <p class="muted no-match" data-more hidden></p></div>{{end}}
 
 {{define "open-grant"}}{{stateLabel .State}} · <a href="/requests?open={{.GrantID}}">{{.GrantID}}</a> <span class="muted">({{if eq .State "pending"}}waiting for approval{{else}}you already have this access{{end}})</span>{{end}}
