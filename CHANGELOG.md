@@ -2,6 +2,16 @@
 
 What changed in each release, for people who install and use aws-elevate. Versions follow [semantic versioning](https://semver.org). Every release is on the [releases page](https://github.com/sdiaco/aws-elevate/releases); update the client with `aws-elevate update` and the infrastructure from **Updates** in `aws elevate ui`.
 
+## 0.2.0 (2026-12-04)
+
+### Added
+- A rule can name several approver groups. A member of any of them approves the request; requesters still cannot approve their own. In the interface, **Who approves** lists the groups to tick, with a search box.
+
+### Changed
+- API answers and events carry `approverGroups`, a list, in place of `approverGroup`. An EventBridge rule that matches `approverGroup.name` now matches `approverGroups.name`. Rules and requests saved by earlier versions keep working as they are.
+- The Lambda functions run on arm64, and `api` has 1024 MB of memory, for a quicker first request after a quiet period.
+- Client and infrastructure 0.2.0 work only together. Update the infrastructure first, from **Updates** in `aws elevate ui`; `aws-elevate update` then offers the new client.
+
 ## 0.1.3 (2026-12-02)
 
 ### Security

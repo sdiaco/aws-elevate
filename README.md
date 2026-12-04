@@ -55,7 +55,7 @@ Same need as [AWS TEAM](https://github.com/aws-samples/iam-identity-center-team)
 | **Near-zero cost when idle** | ✅ | ❌ CloudTrail Lake |
 | **No hosted web app to run** | ✅ local UI | ❌ Amplify |
 | **CLI** | ✅ | ❌ |
-| **Several approver groups per rule** | [🔜 planned](https://github.com/sdiaco/aws-elevate/issues/164) | ✅ |
+| **Several approver groups per rule** | ✅ | ✅ |
 | **Scheduled start** | [🔜 planned](https://github.com/sdiaco/aws-elevate/issues/165) | ✅ |
 | **Session activity per request** | [🔜 planned](https://github.com/sdiaco/aws-elevate/issues/166) | ✅ CloudTrail Lake |
 | **Slack notifications built in** | ❌ via EventBridge | ✅ |
@@ -125,8 +125,8 @@ Sign in to the delegated administrator account and open the link of your Identit
 
 | Region | |
 |---|---|
-| Europe (Ireland) `eu-west-1` | [Launch Stack](https://eu-west-1.console.aws.amazon.com/cloudformation/home?region=eu-west-1#/stacks/create/review?templateURL=https://aws-elevate-releases-eu-west-1.s3.eu-west-1.amazonaws.com/v0.1.3/elevate.yaml&stackName=elevate) |
-| US East (N. Virginia) `us-east-1` | [Launch Stack](https://us-east-1.console.aws.amazon.com/cloudformation/home?region=us-east-1#/stacks/create/review?templateURL=https://aws-elevate-releases-us-east-1.s3.us-east-1.amazonaws.com/v0.1.3/elevate.yaml&stackName=elevate) |
+| Europe (Ireland) `eu-west-1` | [Launch Stack](https://eu-west-1.console.aws.amazon.com/cloudformation/home?region=eu-west-1#/stacks/create/review?templateURL=https://aws-elevate-releases-eu-west-1.s3.eu-west-1.amazonaws.com/v0.2.0/elevate.yaml&stackName=elevate) |
+| US East (N. Virginia) `us-east-1` | [Launch Stack](https://us-east-1.console.aws.amazon.com/cloudformation/home?region=us-east-1#/stacks/create/review?templateURL=https://aws-elevate-releases-us-east-1.s3.us-east-1.amazonaws.com/v0.2.0/elevate.yaml&stackName=elevate) |
 
 Fill in the first two groups of parameters and leave the rest as they are:
 

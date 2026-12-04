@@ -9,10 +9,10 @@ import (
 )
 
 // Client is this client's version, set at build time with -ldflags.
-var Client = "0.1.3"
+var Client = "0.2.0"
 
 // MinInfra is the oldest infrastructure this client works with.
-var MinInfra = "0.0.1"
+var MinInfra = "0.2.0"
 
 // Compat is the outcome of Compare; the strings are those of contract/compat.json.
 type Compat string

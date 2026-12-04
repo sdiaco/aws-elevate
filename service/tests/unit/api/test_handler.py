@@ -219,7 +219,7 @@ def test_client_below_the_minimum_gets_426_before_anything_else(api, monkeypatch
 
 
 def test_version_header_is_case_insensitive(api):
-    e = event("GET", "grants", version=None, headers={"x-elevate-client-version": "0.0.1"})
+    e = event("GET", "grants", version=None, headers={"x-elevate-client-version": MIN_CLIENT})
     assert api().handle(e)["statusCode"] == 200
 
 
