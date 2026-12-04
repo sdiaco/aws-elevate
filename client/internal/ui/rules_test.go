@@ -498,6 +498,16 @@ func TestARuleCanHaveSeveralApproverGroups(t *testing.T) {
 	contains(t, edit, `<input type="checkbox" name="approver" value="g-lead" checked>`, `<input type="checkbox" name="approver" value="g-dev">`)
 }
 
+func TestRulesListShortensSeveralApproverGroups(t *testing.T) {
+	h, _ := rulesHarness()
+	h.svc.docs[3] = strings.Replace(h.svc.docs[3], `"approverGroups":[{"id":"g-lead","name":"leads"}]`,
+		`"approverGroups":[{"id":"g-lead","name":"leads"},{"id":"g-sec","name":"security"}]`, 1)
+	// The names stay in the page, so the search still finds a rule by any of its groups.
+	want := `manual by <span class="hint" tabindex="0">selected groups<span class="hint-tip" role="tooltip"><span>leads</span> <span>security</span></span></span>`
+	contains(t, h.get(t, "/rules"), want)
+	contains(t, h.get(t, "/rules/panel?id=ssm-prod"), "manual by leads, security")
+}
+
 func TestEditingKeepsTheNamesOfUnchangedAccountsAndGroups(t *testing.T) {
 	// Organizations and Identity Center may rename an account or a group meanwhile: the
 	// review shows only what the admin changed, so the names in use stay.

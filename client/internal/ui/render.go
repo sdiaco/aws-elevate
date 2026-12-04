@@ -129,10 +129,11 @@ type Cell struct {
 	Copy     string
 	Until    time.Time
 	At       time.Time
-	Refresh  string // a button next to the state reads the row again from this address
-	Title    string // the full value on hover, when Text shortens it
-	Sub      string // a second, grey line under the text, such as an id under a name
-	Outcome  string // a close reason, shown as one label: red when the access was refused or broke
+	Refresh  string    // a button next to the state reads the row again from this address
+	Title    string    // the full value on hover, when Text shortens it
+	Sub      string    // a second, grey line under the text, such as an id under a name
+	Outcome  string    // a close reason, shown as one label: red when the access was refused or broke
+	Groups   []api.Ref // approver groups after Text: the name of one, else "selected groups" with a tooltip
 }
 
 // Action is a header button. Destructive actions are normal buttons, as in the console;

@@ -99,6 +99,16 @@ def test_auto_rule_without_approver_group_reads_as_an_empty_list():
     assert parse({"schemaVersion": 1, "rules": [doc]})[0].approver_groups == ()
 
 
+def test_upgrade_puts_the_list_where_the_single_group_was():
+    # The rules editor compares versions as text: a moved field would show as changed.
+    group = {"id": "g-2", "name": "leads"}
+    doc = {k: group if k == "approverGroups" else v for k, v in RULE_DOC.items()}
+    doc = {k if k != "approverGroups" else "approverGroup": v for k, v in doc.items()}
+    assert list(doc)[-1] != "approverGroup"
+    upgraded = upgrade({"schemaVersion": 1, "rules": [doc]})["rules"][0]
+    assert list(upgraded) == [k if k != "approverGroup" else "approverGroups" for k in doc]
+
+
 @pytest.mark.parametrize("doc", [None, [], {"rules": "x"}, {"schemaVersion": 1}])
 def test_upgrade_leaves_what_is_not_a_rules_list(doc):
     assert upgrade(doc) == doc

@@ -20,6 +20,8 @@
 {{/* A command to copy, shown where it must be easy to find. */}}
 {{define "command"}}<div class="command"><code>{{.}}</code>{{template "copy-button" .}}</div>{{end}}
 {{define "profile-command"}}{{template "command" (print "--profile " .)}}{{end}}
+{{/* In a table, several approver groups would widen the column: their names open on hover or focus, and stay in the page for the search. */}}
+{{define "approver-groups"}}{{if gt (len .) 1}}<span class="hint" tabindex="0">selected groups<span class="hint-tip" role="tooltip">{{range $i, $g := .}}{{if $i}} {{end}}<span>{{$g.Name}}</span>{{end}}</span></span>{{else}}{{names .}}{{end}}{{end}}
 {{define "copy-button"}}<button type="button" class="icon-btn" data-copy="{{.}}" aria-label="Copy" title="Copy"><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><rect x="5" y="5" width="9" height="9" rx="1"/><path d="M11 5V3a1 1 0 0 0-1-1H3a1 1 0 0 0-1 1v7a1 1 0 0 0 1 1h2"/></svg></button>{{end}}
 
 {{/* The request just sent, followed at the top of Requests. */}}

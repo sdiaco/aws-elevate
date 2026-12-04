@@ -348,6 +348,14 @@ func twoRules(h *harness) *harness {
 	return h
 }
 
+func TestNewRequestShortensSeveralApproverGroups(t *testing.T) {
+	h := twoRules(newHarness("requester"))
+	h.svc.rules[1].ApproverGroups = []api.Ref{{ID: "g2", Name: "leads"}, {ID: "g3", Name: "security"}}
+	// The rule with one group keeps its name; the names stay searchable in the page.
+	contains(t, h.get(t, "/requests/new"), "Manual · leads<",
+		`Manual · <span class="hint" tabindex="0">selected groups<span class="hint-tip" role="tooltip"><span>leads</span> <span>security</span></span></span>`)
+}
+
 func TestNewRequestListsTheRulesAndShowsTheFormOfTheChosenOne(t *testing.T) {
 	h := twoRules(newHarness("requester"))
 	out := h.get(t, "/requests/new")

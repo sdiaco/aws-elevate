@@ -95,9 +95,13 @@ def _upgrade(item):
     Versions published then stay readable without publishing again."""
     if not isinstance(item, dict) or "approverGroup" not in item or "approverGroups" in item:
         return item
-    upgraded = {k: v for k, v in item.items() if k != "approverGroup"}
-    old = item["approverGroup"]
-    upgraded["approverGroups"] = [] if old is None else [old]
+    # Same place as the old field: the rules editor compares versions as text.
+    upgraded = {}
+    for key, value in item.items():
+        if key == "approverGroup":
+            upgraded["approverGroups"] = [] if value is None else [value]
+        else:
+            upgraded[key] = value
     return upgraded
 
 

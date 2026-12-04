@@ -195,7 +195,10 @@ func ruleState(rule api.Rule, inUse []api.Rule, sets []awsx.Named) string {
 }
 
 func ruleRow(rule api.Rule, state string, id Cell) Row {
-	approval := Cell{Text: approvalText(rule)}
+	approval := Cell{Text: rule.Approval}
+	if len(rule.ApproverGroups) > 0 {
+		approval = Cell{Text: rule.Approval + " by", Groups: rule.ApproverGroups}
+	}
 	if rule.Privileged {
 		approval.Tags = []string{"privileged"}
 	}
