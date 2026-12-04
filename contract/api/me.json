@@ -12,8 +12,8 @@
     "roles": [
       "admin"
     ],
-    "infraVersion": "0.1.3",
-    "minClient": "0.0.1",
+    "infraVersion": "0.2.0",
+    "minClient": "0.2.0",
     "organizationName": "Example Corp",
     "limits": {
       "reasonChars": 500,
