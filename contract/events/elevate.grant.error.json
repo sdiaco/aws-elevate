@@ -13,10 +13,12 @@
       "userId": "u-2",
       "userName": "lead@example.com"
     },
-    "approverGroup": {
-      "id": "g-lead",
-      "name": "leads"
-    },
+    "approverGroups": [
+      {
+        "id": "g-lead",
+        "name": "leads"
+      }
+    ],
     "rule": "ssm-prod",
     "sourcePs": {
       "arn": "arn:aws:sso:::permissionSet/ssoins-1111111111111111/ps-1111111111111111",

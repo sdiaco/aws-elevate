@@ -1,3 +1,4 @@
+import dataclasses
 from datetime import UTC, datetime
 
 import boto3
@@ -35,7 +36,7 @@ GRANT = Grant(
     approval=Approval.MANUAL,
     config_version=3,
     requester=Principal(user_id="u-1", user_name="user@example.com"),
-    approver_group=Group(id="g-2", name="leads"),
+    approver_groups=(Group(id="g-2", name="leads"),),
     source_ps=PermissionSetRef(arn=PS_ARN, name="ssm-write"),
     account="111111111111",
     duration_seconds=3600,
@@ -326,11 +327,28 @@ def test_set_attrs_in_other_state_raises_state_conflict(table):
         gt.set_attrs("abcde23456", State.ACTIVATING, error="boom")
 
 
-def test_item_round_trip_of_auto_grant_without_approver_group():
-    # Found by the e2e run: absent optional attributes must read back as None.
-    grant = GRANT.__class__(**{**GRANT.__dict__, "approval": Approval.AUTO, "approver_group": None})
-    assert "approverGroup" not in to_item(grant)
+def test_item_round_trip_of_auto_grant_without_approver_groups():
+    grant = dataclasses.replace(GRANT, approval=Approval.AUTO, approver_groups=())
+    assert to_item(grant)["approverGroups"] == {"L": []}
     assert from_item(to_item(grant)) == grant
+
+
+def test_item_round_trip_of_several_approver_groups():
+    groups = (Group(id="g-2", name="leads"), Group(id="g-3", name="security"))
+    grant = dataclasses.replace(GRANT, approver_groups=groups)
+    assert from_item(to_item(grant)) == grant
+
+
+def test_grant_written_with_one_approver_group_reads_as_a_list():
+    item = to_item(GRANT)
+    item["approverGroup"] = item.pop("approverGroups")["L"][0]
+    assert from_item(item).approver_groups == (Group(id="g-2", name="leads"),)
+
+
+def test_auto_grant_written_before_approver_groups_reads_as_empty():
+    item = to_item(dataclasses.replace(GRANT, approval=Approval.AUTO, approver_groups=()))
+    del item["approverGroups"]
+    assert from_item(item).approver_groups == ()
 
 
 def test_grant_written_before_account_names_reads_without_one():

@@ -243,8 +243,8 @@ func (a *App) flashPart(w http.ResponseWriter, r *http.Request) {
 }
 
 func approvers(g api.Grant) string {
-	if g.ApproverGroup == nil {
+	if len(g.ApproverGroups) == 0 {
 		return "an approver"
 	}
-	return g.ApproverGroup.Name
+	return api.Names(g.ApproverGroups)
 }

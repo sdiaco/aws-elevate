@@ -13,7 +13,7 @@
 <td class="check"><input type="radio" name="rule" value="{{.ID}}" id="rule-{{.ID}}"{{if and $.Rule (eq .ID $.Rule.ID)}} checked{{end}} data-swap="/requests/new/form?rule=" data-swap-into="request-form" data-swap-url="/requests/new?rule="></td>
 <td><label for="rule-{{.ID}}">{{.ID}}</label>{{if .Privileged}} <span class="tag">privileged</span>{{end}}</td>{{end}}
 <td>{{range $i, $a := .Accounts}}{{if $i}}, {{end}}{{$a.Name}}{{end}}</td>
-<td>{{if eq .Approval "manual"}}Manual · {{with .ApproverGroup}}{{.Name}}{{end}}{{else}}Automatic{{end}}</td>
+<td>{{if eq .Approval "manual"}}Manual · {{names .ApproverGroups}}{{else}}Automatic{{end}}</td>
 <td>{{short .Duration.MaxSeconds}}</td>
 </tr>{{end}}</tbody>
 </table></div>

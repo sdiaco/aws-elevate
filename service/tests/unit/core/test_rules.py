@@ -25,6 +25,7 @@ from aws_elevate.core.rules import (
     requestable,
     rule_from_dict,
     rule_to_dict,
+    upgrade,
     validate_request,
 )
 
@@ -36,7 +37,7 @@ RULE_DOC = {
     "accounts": [{"id": "111111111111", "name": "prod"}],
     "duration": {"defaultSeconds": 3600, "maxSeconds": 14400},
     "approval": "manual",
-    "approverGroup": {"id": "g-2", "name": "leads"},
+    "approverGroups": [{"id": "g-2", "name": "leads"}],
     "privileged": True,
 }
 DOC = {"schemaVersion": 1, "rules": [RULE_DOC]}
@@ -49,7 +50,7 @@ RULE = Rule(
     default_seconds=3600,
     max_seconds=14400,
     approval=Approval.MANUAL,
-    approver_group=Group(id="g-2", name="leads"),
+    approver_groups=(Group(id="g-2", name="leads"),),
     privileged=True,
 )
 
@@ -60,7 +61,7 @@ GRANT = Grant(
     approval=Approval.MANUAL,
     config_version=3,
     requester=Principal(user_id="u-1", user_name="user@example.com"),
-    approver_group=Group(id="g-2", name="leads"),
+    approver_groups=(Group(id="g-2", name="leads"),),
     source_ps=PermissionSetRef(arn=PS_ARN, name="ssm-write"),
     account="111111111111",
     duration_seconds=7200,
@@ -74,11 +75,42 @@ def test_rule_from_dict():
     assert rule_from_dict(RULE_DOC) == RULE
 
 
-def test_rule_from_dict_auto_without_approver_group():
-    doc = {**RULE_DOC, "approval": "auto", "approverGroup": None, "privileged": False}
+def test_rule_from_dict_auto_without_approver_groups():
+    doc = {**RULE_DOC, "approval": "auto", "approverGroups": [], "privileged": False}
     rule = rule_from_dict(doc)
     assert rule.approval == Approval.AUTO
-    assert rule.approver_group is None
+    assert rule.approver_groups == ()
+
+
+def legacy(rule_doc: dict, group) -> dict:
+    """The rule as published before rules had several approver groups."""
+    doc = {k: v for k, v in rule_doc.items() if k != "approverGroups"}
+    return {**doc, "approverGroup": group}
+
+
+def test_rule_with_one_approver_group_reads_as_a_list():
+    doc = legacy(RULE_DOC, {"id": "g-2", "name": "leads"})
+    assert rule_from_dict(doc) == RULE
+    assert parse({"schemaVersion": 1, "rules": [doc]}) == [RULE]
+
+
+def test_auto_rule_without_approver_group_reads_as_an_empty_list():
+    doc = legacy({**RULE_DOC, "approval": "auto", "privileged": False}, None)
+    assert parse({"schemaVersion": 1, "rules": [doc]})[0].approver_groups == ()
+
+
+@pytest.mark.parametrize("doc", [None, [], {"rules": "x"}, {"schemaVersion": 1}])
+def test_upgrade_leaves_what_is_not_a_rules_list(doc):
+    assert upgrade(doc) == doc
+
+
+def test_upgrade_keeps_rules_already_in_the_current_format():
+    assert upgrade(DOC) == DOC
+
+
+def test_find_rule_reads_a_version_with_one_approver_group():
+    doc = {"schemaVersion": 1, "rules": [legacy(RULE_DOC, {"id": "g-2", "name": "leads"})]}
+    assert find_rule(doc, "backend-ssm-prod") == RULE
 
 
 def test_find_rule():
@@ -115,10 +147,24 @@ def test_each_mismatch_is_reported():
 
 def test_a_different_approver_group_is_reported():
     # An approver of the old group must not approve under a rule that changed hands.
-    grant = dataclasses.replace(GRANT, approver_group=Group(id="g-9", name="others"))
+    grant = dataclasses.replace(GRANT, approver_groups=(Group(id="g-9", name="others"),))
     assert coherence_errors(grant, RULE) == [
-        "approver group others differs from the rule approver group leads"
+        "approver groups others differ from the rule approver groups leads"
     ]
+
+
+def test_an_added_approver_group_is_reported():
+    added = (*RULE.approver_groups, Group(id="g-9", name="others"))
+    assert coherence_errors(GRANT, dataclasses.replace(RULE, approver_groups=added)) == [
+        "approver groups leads differ from the rule approver groups leads, others"
+    ]
+
+
+def test_approver_groups_in_another_order_are_coherent():
+    groups = (Group(id="g-2", name="leads"), Group(id="g-9", name="others"))
+    grant = dataclasses.replace(GRANT, approver_groups=groups)
+    rule = dataclasses.replace(RULE, approver_groups=groups[::-1])
+    assert coherence_errors(grant, rule) == []
 
 
 # ---------- parse ----------
@@ -187,9 +233,11 @@ def test_parse_refuses_unknown_top_level_field():
         ({"duration": {"defaultSeconds": True, "maxSeconds": 7200}}, "defaultSeconds"),
         ({"duration": {"defaultSeconds": 7200, "maxSeconds": 3600}}, "defaultSeconds"),
         ({"approval": "sometimes"}, "approval"),
-        ({"approverGroup": None}, "approverGroup"),
-        ({"approval": "auto", "privileged": False}, "approverGroup"),
-        ({"approval": "auto", "approverGroup": None, "privileged": True}, "privileged"),
+        ({"approverGroups": []}, "approverGroups"),
+        ({"approverGroups": None}, "approverGroups"),
+        ({"approverGroups": [{"id": "g-2"}]}, "approverGroups[0]"),
+        ({"approval": "auto", "privileged": False}, "approverGroups"),
+        ({"approval": "auto", "approverGroups": [], "privileged": True}, "privileged"),
         ({"privileged": "yes"}, "privileged"),
         ({"owner": "someone"}, "owner"),
     ],
@@ -223,7 +271,11 @@ def problems_of(doc) -> list[tuple]:
         ({"id": ""}, ("id", "enter a name")),
         ({"accounts": []}, ("accounts", "choose at least one account")),
         ({"group": {"id": "", "name": ""}}, ("group", "choose who can request")),
-        ({"approverGroup": {"id": "", "name": ""}}, ("approverGroup", "choose who approves")),
+        ({"approverGroups": []}, ("approverGroups", "choose who approves")),
+        (
+            {"approverGroups": [{"id": "g-2", "name": "leads"}, {"id": "g-2", "name": "leads"}]},
+            ("approverGroups[1]", "group leads is listed twice"),
+        ),
         (
             {"duration": {"defaultSeconds": 60, "maxSeconds": 3600}},
             (
@@ -236,7 +288,7 @@ def problems_of(doc) -> list[tuple]:
             ("duration.defaultSeconds", "must not be longer than the maximum duration"),
         ),
         (
-            {"approval": "auto", "approverGroup": None, "privileged": True},
+            {"approval": "auto", "approverGroups": [], "privileged": True},
             ("privileged", "a privileged rule needs manual approval"),
         ),
     ],

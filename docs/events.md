@@ -39,7 +39,7 @@ All events except `elevate.config.rejected` carry the same snapshot of the grant
 | `eventId` | `<grantId>:<step>`, for example `abcde23456:activated`. Stable: use it to drop duplicates |
 | `grantId` | Grant id, as shown by the client |
 | `requester`, `approver`, `revokedBy` | `{userId, userName}` of the Identity Center user, or `null` |
-| `approverGroup` | `{id, name}` of the group that approves the rule, `null` for automatic rules |
+| `approverGroups` | `[{id, name}]` of the groups that approve the rule, empty for automatic rules |
 | `rule` | Rule id |
 | `sourcePs` | `{arn, name}` of the permission set the access is copied from |
 | `account` | Target account id |

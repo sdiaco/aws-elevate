@@ -18,7 +18,7 @@ RULE = {
     "accounts": [{"id": "111111111111", "name": "prod"}],
     "duration": {"defaultSeconds": 3600, "maxSeconds": 14400},
     "approval": "auto",
-    "approverGroup": None,
+    "approverGroups": [],
     "privileged": False,
 }
 VALID = {"schemaVersion": 1, "rules": [RULE]}

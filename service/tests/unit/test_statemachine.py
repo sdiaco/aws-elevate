@@ -144,7 +144,7 @@ def test_event_ids_are_grant_id_and_transition():
 
 def test_events_carry_the_contract_fields():
     fields = {
-        "grantId", "requester", "approver", "approverGroup", "rule", "sourcePs", "account",
+        "grantId", "requester", "approver", "approverGroups", "rule", "sourcePs", "account",
         "approval", "privileged", "startsAt", "expiresAt", "configVersion", "reason",
         "closeReason", "revokedBy", "revokeReason", "rejectReason", "error",
     }  # fmt: skip

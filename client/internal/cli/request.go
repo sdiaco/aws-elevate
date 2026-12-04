@@ -263,10 +263,13 @@ func short(seconds int) string {
 }
 
 func approvers(g *api.Grant) string {
-	if g.ApproverGroup == nil {
+	switch len(g.ApproverGroups) {
+	case 0:
 		return "an approver"
+	case 1:
+		return "group " + g.ApproverGroups[0].Name
 	}
-	return "group " + g.ApproverGroup.Name
+	return "groups " + api.Names(g.ApproverGroups)
 }
 
 func closeText(g *api.Grant) string {

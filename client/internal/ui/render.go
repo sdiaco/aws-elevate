@@ -193,6 +193,7 @@ var funcs = template.FuncMap{
 	"can":         can,
 	"has":         func(list []string, s string) bool { return slices.Contains(list, s) },
 	"ruleCards":   ruleCards,
+	"names":       api.Names,
 	"checked": func(items []card) []card {
 		var c []card
 		for _, i := range items {

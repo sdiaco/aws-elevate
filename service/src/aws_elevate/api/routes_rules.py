@@ -7,6 +7,7 @@ here, in one place, for both UI and CLI."""
 from datetime import UTC, datetime
 
 from ..adapters.sso_read import PsNotFound
+from ..core.authz import approves
 from ..core.ids import reserved_source
 from ..core.models import Identity, Rule, SourcePs
 from ..core.policy import build_inline, check_limits, summarize
@@ -156,7 +157,7 @@ class RuleRoutes:
         if rule is None:
             raise ApiError(404, "not_found", f"no rule {rule_id}")
         # Approvers read what they grant even when they cannot request it.
-        approver = rule.approver_group is not None and rule.approver_group.id in identity.group_ids
+        approver = approves(identity, rule.approver_groups)
         if not approver and rule not in self._visible(identity, rules):
             raise forbidden(f"rule {rule_id} is not one you can request or approve")
         try:

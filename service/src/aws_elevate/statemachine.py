@@ -34,7 +34,7 @@ _EVENT_RETRY = [
     {"ErrorEquals": ["States.ALL"], "IntervalSeconds": 1, "MaxAttempts": 3, "BackoffRate": 2}
 ]
 _EVENT_FIELDS = (
-    "grantId", "requester", "approver", "approverGroup", "rule", "sourcePs", "account",
+    "grantId", "requester", "approver", "approverGroups", "rule", "sourcePs", "account",
     "approval", "privileged", "startsAt", "expiresAt", "configVersion", "reason",
     "closeReason", "revokedBy", "revokeReason", "rejectReason", "error",
 )  # fmt: skip

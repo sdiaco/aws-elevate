@@ -28,7 +28,7 @@ def make_rule(**overrides):
         default_seconds=3600,
         max_seconds=14400,
         approval=Approval.AUTO,
-        approver_group=None,
+        approver_groups=(),
         privileged=False,
     )
     fields.update(overrides)
@@ -55,7 +55,7 @@ def test_grant_optional_fields_default_to_none():
         approval=Approval.MANUAL,
         config_version=3,
         requester=Principal(user_id="u-1", user_name="user@example.com"),
-        approver_group=Group(id="g-2", name="leads"),
+        approver_groups=(Group(id="g-2", name="leads"),),
         source_ps=PS,
         account="111111111111",
         duration_seconds=3600,

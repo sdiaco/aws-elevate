@@ -74,7 +74,7 @@ def test_rules_are_in_the_document_form(make, fx):
         "accounts": [{"id": "222222222222", "name": "prod"}],
         "duration": {"defaultSeconds": 3600, "maxSeconds": 14400},
         "approval": "manual",
-        "approverGroup": {"id": "g-lead", "name": "leads"},
+        "approverGroups": [{"id": "g-lead", "name": "leads"}],
         "privileged": True,
     }
 

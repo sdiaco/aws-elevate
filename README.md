@@ -27,7 +27,7 @@
 ## How it works
 
 1. A user asks for a permission set on an account, for a few hours, with a reason.
-2. A rule decides: the access is granted at once, or after someone of the approver group says yes.
+2. A rule decides: the access is granted at once, or after a member of one of the approver groups says yes.
 3. Elevate creates a temporary permission set and assigns it. The user works with it from the console or the CLI.
 4. When the time is over, or when someone revokes it, the access is denied and removed.
 

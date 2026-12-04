@@ -215,8 +215,8 @@ func psMissing(rule api.Rule, sets []awsx.Named) bool {
 }
 
 func approvalText(rule api.Rule) string {
-	if rule.ApproverGroup != nil {
-		return rule.Approval + " by " + rule.ApproverGroup.Name
+	if len(rule.ApproverGroups) > 0 {
+		return rule.Approval + " by " + api.Names(rule.ApproverGroups)
 	}
 	return rule.Approval
 }
@@ -282,7 +282,7 @@ type ruleForm struct {
 	Default    string
 	Max        string
 	Approval   string
-	Approver   string
+	Approvers  []string // group ids
 	Privileged bool
 	Welcome    bool // sent from the first run: its review is the wizard's last step
 }
@@ -298,11 +298,11 @@ type ruleView struct {
 	Errors map[string]string
 }
 
-// ruleCards are the accounts of the rule form as cards, the chosen ones ticked.
-func ruleCards(accounts []awsx.Named, chosen []string) cards {
+// ruleCards are the accounts or the groups of the rule form as cards, the chosen ones ticked.
+func ruleCards(items []awsx.Named, chosen []string) cards {
 	c := cards{Multiple: true}
-	for _, acc := range accounts {
-		c.Items = append(c.Items, card{ID: acc.ID, Name: acc.Name, Checked: slices.Contains(chosen, acc.ID)})
+	for _, it := range items {
+		c.Items = append(c.Items, card{ID: it.ID, Name: it.Name, Checked: slices.Contains(chosen, it.ID)})
 	}
 	return c
 }
@@ -316,8 +316,8 @@ func formOf(rule api.Rule) ruleForm {
 	for _, acc := range rule.Accounts {
 		f.Accounts = append(f.Accounts, acc.ID)
 	}
-	if rule.ApproverGroup != nil {
-		f.Approver = rule.ApproverGroup.ID
+	for _, g := range rule.ApproverGroups {
+		f.Approvers = append(f.Approvers, g.ID)
 	}
 	return f
 }
@@ -421,7 +421,7 @@ func readForm(r *http.Request) ruleForm {
 		Group: r.PostFormValue("group"), PS: strings.TrimSpace(r.PostFormValue("ps")),
 		Accounts: r.PostForm["account"], Default: strings.TrimSpace(r.PostFormValue("default")),
 		Max: strings.TrimSpace(r.PostFormValue("max")), Approval: r.PostFormValue("approval"),
-		Approver: r.PostFormValue("approver"), Privileged: r.PostFormValue("privileged") == "on",
+		Approvers: r.PostForm["approver"], Privileged: r.PostFormValue("privileged") == "on",
 		Welcome: r.PostFormValue("welcome") == "1",
 	}
 }
@@ -458,7 +458,7 @@ func (a *App) ruleOf(ctx context.Context, f ruleForm) (api.Rule, []string, error
 		return api.Rule{}, nil, err
 	}
 	var problems []string
-	rule := api.Rule{ID: f.ID, Approval: f.Approval, Privileged: f.Privileged, Accounts: []api.Ref{}}
+	rule := api.Rule{ID: f.ID, Approval: f.Approval, Privileged: f.Privileged, Accounts: []api.Ref{}, ApproverGroups: []api.Ref{}}
 	if g, ok := find(groups, func(n awsx.Named) bool { return n.ID == f.Group }); ok {
 		rule.Group = api.Ref{ID: g.ID, Name: g.Name}
 	} else {
@@ -480,12 +480,12 @@ func (a *App) ruleOf(ctx context.Context, f ruleForm) (api.Rule, []string, error
 		problems = append(problems, "Durations look like 45m, 1h or 1h30m.")
 	}
 	rule.Duration = api.Duration{DefaultSeconds: def, MaxSeconds: max}
-	if f.Approval == "manual" && f.Approver == "" {
+	if f.Approval == "manual" && len(f.Approvers) == 0 {
 		problems = append(problems, "Choose who approves.")
 	}
-	if f.Approver != "" {
-		if g, ok := find(groups, func(n awsx.Named) bool { return n.ID == f.Approver }); ok {
-			rule.ApproverGroup = &api.Ref{ID: g.ID, Name: g.Name}
+	for _, id := range f.Approvers {
+		if g, ok := find(groups, func(n awsx.Named) bool { return n.ID == id }); ok {
+			rule.ApproverGroups = append(rule.ApproverGroups, api.Ref{ID: g.ID, Name: g.Name})
 		}
 	}
 	return rule, problems, nil

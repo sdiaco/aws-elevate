@@ -26,6 +26,11 @@ def _subject(text: str) -> str:
     return _one_line(text)[:SUBJECT_MAX]
 
 
+def _approvers(groups: list[dict]) -> str:
+    names = ", ".join(_one_line(g["name"]) for g in groups)
+    return f"Approvers: group{'s' if len(groups) > 1 else ''} {names}"
+
+
 def _approval_needed(event: dict) -> Email | None:
     d = event["detail"]
     if d["approval"] != "manual":
@@ -37,7 +42,7 @@ def _approval_needed(event: dict) -> Email | None:
         f"{_one_line(d['requester']['userName'])} asks for rule {rule} on account {account}.",
         "",
         f"Reason: {_one_line(d['reason'])}",
-        f"Approvers: group {_one_line(d['approverGroup']['name'])}",
+        _approvers(d["approverGroups"]),
     ]
     if d["privileged"]:
         lines.append("Privileged: yes")
