@@ -2,7 +2,8 @@
 request, and the coherence check the engine repeats before activating.
 
 infra/rules.schema.json holds the same constraints for AppConfig, except the ones a
-draft-04 schema cannot express (default <= max, unique ids, unique accounts)."""
+draft-04 schema cannot express (default <= max, unique ids, unique accounts, unique
+approver groups)."""
 
 import re
 from dataclasses import dataclass
@@ -25,7 +26,7 @@ _RULE_FIELDS = (
     "accounts",
     "duration",
     "approval",
-    "approverGroup",
+    "approverGroups",
     "privileged",
 )
 
@@ -66,7 +67,7 @@ def parse(doc) -> list[Rule]:
     problems = [Problem(None, None, f"unknown field {k}") for k in doc if k not in _DOC_FIELDS]
     if doc.get("schemaVersion") != SCHEMA_VERSION:
         problems.append(Problem(None, None, f"schemaVersion must be {SCHEMA_VERSION}"))
-    items = doc.get("rules")
+    items = upgrade(doc).get("rules")
     if not isinstance(items, list):
         raise InvalidRules([*problems, Problem(None, None, "rules must be a list")])
     seen: dict[str, int] = {}
@@ -80,6 +81,28 @@ def parse(doc) -> list[Rule]:
     if problems:
         raise InvalidRules(problems)
     return [rule_from_dict(item) for item in items]
+
+
+def upgrade(doc):
+    """The document with its rules in the current format; anything else as it is."""
+    if not isinstance(doc, dict) or not isinstance(doc.get("rules"), list):
+        return doc
+    return {**doc, "rules": [_upgrade(item) for item in doc["rules"]]}
+
+
+def _upgrade(item):
+    """A rule written before rules had several approver groups, in the current format.
+    Versions published then stay readable without publishing again."""
+    if not isinstance(item, dict) or "approverGroup" not in item or "approverGroups" in item:
+        return item
+    # Same place as the old field: the rules editor compares versions as text.
+    upgraded = {}
+    for key, value in item.items():
+        if key == "approverGroup":
+            upgraded["approverGroups"] = [] if value is None else [value]
+        else:
+            upgraded[key] = value
+    return upgraded
 
 
 # Each check below returns (field, message) pairs; field None means the whole rule.
@@ -157,18 +180,34 @@ def _duration_errors(value) -> list[tuple]:
 
 
 def _approval_errors(item: dict) -> list[tuple]:
-    approval, approver = item["approval"], item["approverGroup"]
+    approval = item["approval"]
     if approval not in [a.value for a in Approval]:
         return [("approval", "must be auto or manual")]
-    errors = []
-    if approval == Approval.MANUAL:
-        errors += _ref_errors(approver, "approverGroup", ("id", "name"), "choose who approves")
-    elif approver is not None:
-        errors.append(("approverGroup", "must be empty when approval is automatic"))
+    errors = _approver_errors(item["approverGroups"], approval == Approval.MANUAL)
     if not isinstance(item["privileged"], bool):
         errors.append(("privileged", "must be true or false"))
     elif item["privileged"] and approval != Approval.MANUAL:
         errors.append(("privileged", "a privileged rule needs manual approval"))
+    return errors
+
+
+def _approver_errors(value, manual: bool) -> list[tuple]:
+    if not isinstance(value, list):
+        return [("approverGroups", "must be a list")]
+    if not manual:
+        return [("approverGroups", "must be empty when approval is automatic")] if value else []
+    if not value:
+        return [("approverGroups", "choose who approves")]
+    errors, seen = [], set()
+    for i, group in enumerate(value):
+        where = f"approverGroups[{i}]"
+        ref = _ref_errors(group, where, ("id", "name"), "needs an id and a name")
+        if ref:
+            errors += ref
+        elif group["id"] in seen:
+            errors.append((where, f"group {group['name']} is listed twice"))
+        else:
+            seen.add(group["id"])
     return errors
 
 
@@ -188,7 +227,7 @@ def validate_request(rule: Rule, account: str, duration_seconds: int) -> None:
 
 
 def rule_from_dict(data: dict) -> Rule:
-    approver = data.get("approverGroup")
+    data = _upgrade(data)
     return Rule(
         id=data["id"],
         group=Group(**data["group"]),
@@ -197,7 +236,7 @@ def rule_from_dict(data: dict) -> Rule:
         default_seconds=data["duration"]["defaultSeconds"],
         max_seconds=data["duration"]["maxSeconds"],
         approval=Approval(data["approval"]),
-        approver_group=Group(**approver) if approver else None,
+        approver_groups=tuple(Group(**g) for g in data["approverGroups"]),
         privileged=data["privileged"],
     )
 
@@ -215,7 +254,7 @@ def rule_to_dict(rule: Rule) -> dict:
         "accounts": [_ref(a) for a in rule.accounts],
         "duration": {"defaultSeconds": rule.default_seconds, "maxSeconds": rule.max_seconds},
         "approval": rule.approval.value,
-        "approverGroup": _ref(rule.approver_group) if rule.approver_group else None,
+        "approverGroups": [_ref(g) for g in rule.approver_groups],
         "privileged": rule.privileged,
     }
 
@@ -241,19 +280,15 @@ def coherence_errors(grant: Grant, rule: Rule | None) -> list[str]:
         errors.append(f"duration {grant.duration_seconds}s exceeds the maximum {rule.max_seconds}s")
     if grant.approval != rule.approval:
         errors.append(f"approval {grant.approval} differs from rule approval {rule.approval}")
-    if _group_id(grant.approver_group) != _group_id(rule.approver_group):
+    if {g.id for g in grant.approver_groups} != {g.id for g in rule.approver_groups}:
         errors.append(
-            f"approver group {_group_name(grant.approver_group)} differs from the rule "
-            f"approver group {_group_name(rule.approver_group)}"
+            f"approver groups {_group_names(grant.approver_groups)} differ from the rule "
+            f"approver groups {_group_names(rule.approver_groups)}"
         )
     if grant.privileged != rule.privileged:
         errors.append(f"privileged {grant.privileged} differs from rule {rule.privileged}")
     return errors
 
 
-def _group_id(group: Group | None) -> str | None:
-    return group.id if group else None
-
-
-def _group_name(group: Group | None) -> str:
-    return group.name if group else "none"
+def _group_names(groups: tuple[Group, ...]) -> str:
+    return ", ".join(g.name for g in groups) or "none"

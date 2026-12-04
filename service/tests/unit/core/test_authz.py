@@ -17,15 +17,15 @@ REQUESTER = Principal(user_id="u-1", user_name="dev@example.com")
 LEADS = Group(id="g-leads", name="leads")
 
 
-def grant(state=State.PENDING, approver_group=LEADS, requester=REQUESTER, task_token="tok"):
+def grant(state=State.PENDING, approver_groups=(LEADS,), requester=REQUESTER, task_token="tok"):
     return Grant(
         id="abcde23456",
         state=state,
         rule_id="backend-ssm-prod",
-        approval=Approval.MANUAL if approver_group else Approval.AUTO,
+        approval=Approval.MANUAL if approver_groups else Approval.AUTO,
         config_version=1,
         requester=requester,
-        approver_group=approver_group,
+        approver_groups=approver_groups,
         source_ps=PermissionSetRef(arn="arn:aws:sso:::permissionSet/ssoins-1/ps-1", name="x"),
         account="111111111111",
         duration_seconds=3600,
@@ -98,7 +98,7 @@ def test_active(state, identity, expected):
 
 
 def test_auto_grant_has_no_approver():
-    assert actions(LEAD, grant(state=State.ACTIVE, approver_group=None)) == set()
+    assert actions(LEAD, grant(state=State.ACTIVE, approver_groups=())) == set()
 
 
 @pytest.mark.parametrize(
@@ -118,3 +118,20 @@ def test_nothing_but_view_on_revoking_or_closed(state):
 def test_can():
     assert can(LEAD, "approve", grant())
     assert not can(AUDITOR, "approve", grant())
+
+
+def test_a_member_of_any_approver_group_decides():
+    security = Group(id="g-security", name="security")
+    member = who("u-7", groups=["g-security"])
+    assert actions(member, grant(approver_groups=(LEADS, security))) == {
+        "view",
+        "approve",
+        "reject",
+    }
+    assert actions(LEAD, grant(approver_groups=(LEADS, security))) == {"view", "approve", "reject"}
+    assert actions(STRANGER, grant(approver_groups=(LEADS, security))) == set()
+
+
+def test_requester_in_an_approver_group_still_cannot_approve():
+    own = grant(approver_groups=(Group(id="g-other", name="other"), LEADS))
+    assert actions(who("u-1", groups=["g-leads"]), own) == {"view", "cancel"}

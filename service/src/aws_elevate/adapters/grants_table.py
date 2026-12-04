@@ -42,7 +42,7 @@ _FIELDS = {
     "config_version": "configVersion",
     "requester": "requester",
     "approver": "approver",
-    "approver_group": "approverGroup",
+    "approver_groups": "approverGroups",
     "source_ps": "sourcePs",
     "account": "account",
     "account_name": "accountName",
@@ -61,18 +61,29 @@ _FIELDS = {
     "ephemeral_ps_arn": "ephemeralPsArn",
 }
 _ATTRS = {v: k for k, v in _FIELDS.items()}
+# Grants written before rules had several approver groups kept one group here.
+_LEGACY_APPROVER_GROUP = "approverGroup"
 _NESTED = {
     "requester": (Principal, {"user_id": "userId", "user_name": "userName"}),
     "approver": (Principal, {"user_id": "userId", "user_name": "userName"}),
     "revoked_by": (Principal, {"user_id": "userId", "user_name": "userName"}),
-    "approver_group": (Group, {"id": "id", "name": "name"}),
     "source_ps": (PermissionSetRef, {"arn": "arn", "name": "name"}),
 }
 _ENUMS = {"state": State, "close_reason": CloseReason, "approval": Approval}
 
 
+def _group_value(group: Group) -> dict:
+    return {"M": {"id": {"S": group.id}, "name": {"S": group.name}}}
+
+
+def _group(attr: dict) -> Group:
+    return Group(id=attr["M"]["id"]["S"], name=attr["M"]["name"]["S"])
+
+
 def _value(field: str, value) -> dict:
     """Python value of a Grant field -> DynamoDB attribute value."""
+    if field == "approver_groups":
+        return {"L": [_group_value(g) for g in value]}
     if field in _NESTED:
         _, names = _NESTED[field]
         data = asdict(value)
@@ -85,6 +96,8 @@ def _value(field: str, value) -> dict:
 
 
 def _parse(field: str, attr: dict):
+    if field == "approver_groups":
+        return tuple(_group(g) for g in attr["L"])
     if field in _NESTED:
         cls, names = _NESTED[field]
         return cls(**{f: attr["M"][a]["S"] for f, a in names.items()})
@@ -126,6 +139,9 @@ def from_item(item: dict) -> Grant:
     # to_item leaves out None fields, so an absent attribute reads back as None.
     fields = dict.fromkeys(_FIELDS)
     fields.update({_ATTRS[a]: _parse(_ATTRS[a], v) for a, v in item.items() if a in _ATTRS})
+    if fields["approver_groups"] is None:
+        legacy = item.get(_LEGACY_APPROVER_GROUP)
+        fields["approver_groups"] = (_group(legacy),) if legacy else ()
     return Grant(**fields)
 
 

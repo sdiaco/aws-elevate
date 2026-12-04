@@ -1,8 +1,13 @@
 """Who can do what on a grant. Approver authority comes from the
-approver group recorded on the grant, so it still holds after the rule changes; the
+approver groups recorded on the grant, so it still holds after the rule changes; the
 approval itself then finds the request no longer conforming."""
 
-from .models import Grant, Identity, State
+from .models import Grant, Group, Identity, State
+
+
+def approves(identity: Identity, groups: tuple[Group, ...]) -> bool:
+    """The caller belongs to one of the approver groups."""
+    return any(g.id in identity.group_ids for g in groups)
 
 
 def decisions(identity: Identity, grant: Grant) -> set[str]:
@@ -11,14 +16,14 @@ def decisions(identity: Identity, grant: Grant) -> set[str]:
         return set()
     if identity.user_id == grant.requester.user_id:
         return {"cancel"}
-    if grant.approver_group is not None and grant.approver_group.id in identity.group_ids:
+    if approves(identity, grant.approver_groups):
         return {"approve", "reject"}  # never one's own request, admin or not
     return set()
 
 
 def actions(identity: Identity, grant: Grant) -> set[str]:
     own = identity.user_id == grant.requester.user_id
-    approver = grant.approver_group is not None and grant.approver_group.id in identity.group_ids
+    approver = approves(identity, grant.approver_groups)
     if not (own or approver or identity.is_admin or identity.is_auditor):
         return set()
     allowed = {"view"}

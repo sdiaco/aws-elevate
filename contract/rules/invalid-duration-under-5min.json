@@ -22,7 +22,7 @@
         "maxSeconds": 3600
       },
       "approval": "auto",
-      "approverGroup": null,
+      "approverGroups": [],
       "privileged": false
     }
   ]

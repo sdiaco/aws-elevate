@@ -31,7 +31,7 @@
 <div class="review-part"><div class="review-head"><h3>Step 2: Where</h3><button type="button" class="btn" data-step-goto="1">Edit</button></div>
 <dl class="kv"><div><dt>Accounts</dt><dd>{{range $i, $a := $r.Accounts}}{{if $i}}, {{end}}{{$a.Name}} <span class="muted">{{$a.ID}}</span>{{end}}</dd></div></dl></div>
 <div class="review-part"><div class="review-head"><h3>Step 3: Who</h3><button type="button" class="btn" data-step-goto="2">Edit</button></div>
-<dl class="kv cols3"><div><dt>Who can request</dt><dd>{{$r.Group.Name}}</dd></div><div><dt>Approval</dt><dd>{{if eq $r.Approval "manual"}}Manual · {{with $r.ApproverGroup}}{{.Name}}{{end}}{{else}}Automatic{{end}}</dd></div></dl></div>
+<dl class="kv cols3"><div><dt>Who can request</dt><dd>{{$r.Group.Name}}</dd></div><div><dt>Approval</dt><dd>{{if eq $r.Approval "manual"}}Manual · {{names $r.ApproverGroups}}{{else}}Automatic{{end}}</dd></div></dl></div>
 <div class="review-part"><div class="review-head"><h3>Step 4: How</h3><button type="button" class="btn" data-step-goto="3">Edit</button></div>
 <dl class="kv cols3"><div><dt>Proposed duration</dt><dd>{{short $r.Duration.DefaultSeconds}}</dd></div><div><dt>Maximum duration</dt><dd>{{short $r.Duration.MaxSeconds}}</dd></div></dl></div>
 <details class="expand"><summary>Show JSON</summary><pre>{{.JSON}}</pre></details>

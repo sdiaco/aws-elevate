@@ -246,6 +246,10 @@ td.check input, th.check input { display: block; }
 .copy:hover { color: var(--accent); }
 .copy.copied::after { content: " ✓"; color: var(--success); }
 /* A command block copied whole: read like code, not like a centered button label. */
+.hint { cursor: help; text-decoration: underline dashed var(--input-border); text-underline-offset: 4px; }
+.hint-tip { display: none; position: fixed; z-index: 20; margin-top: 4px; padding: 4px 8px; width: max-content; max-width: 320px; white-space: normal; color: var(--text); background: var(--surface); border: 1px solid var(--divider); border-radius: 8px; box-shadow: 0 4px 20px 1px rgba(0, 7, 22, 0.18); }
+.hint-tip > span { display: block; }
+.hint:hover .hint-tip, .hint:focus .hint-tip { display: block; }
 pre > .copy { display: block; width: 100%; text-align: left; white-space: pre; text-decoration: none; }
 pre { background: var(--surface-soft); border-radius: 4px; padding: 12px 16px; overflow-x: auto; margin: 0 0 16px; }
 

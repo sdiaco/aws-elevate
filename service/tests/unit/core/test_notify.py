@@ -102,3 +102,10 @@ def test_subject_keeps_unicode():
     email = compose(event("elevate.request.created", detail))
 
     assert email.subject == "aws-elevate: approval needed for règle-prod on 222222222222"
+
+
+def test_several_approver_groups_are_listed():
+    detail = example("elevate.request.created")
+    detail["approverGroups"] = [{"id": "g-1", "name": "leads"}, {"id": "g-2", "name": "security"}]
+    email = compose(event("elevate.request.created", detail))
+    assert "Approvers: groups leads, security\n" in email.body

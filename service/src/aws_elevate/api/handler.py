@@ -9,6 +9,7 @@ import logging
 import os
 import re
 
+from ..core.authz import approves
 from ..core.compat import Compat, check
 from ..core.models import Identity, Role
 from ..core.rules import requestable
@@ -149,7 +150,7 @@ class Api:
         roles = []
         if requestable(rules, identity):
             roles.append(Role.REQUESTER.value)
-        if any(r.approver_group and r.approver_group.id in identity.group_ids for r in rules):
+        if any(approves(identity, r.approver_groups) for r in rules):
             roles.append(Role.APPROVER.value)
         if identity.is_admin:
             roles.append(Role.ADMIN.value)

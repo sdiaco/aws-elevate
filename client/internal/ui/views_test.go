@@ -134,7 +134,7 @@ func (f *fakeService) Revoke(_ context.Context, id, reason string) (*api.Grant, 
 var (
 	me    = api.User{UserID: "u-1", UserName: "user@example.com"}
 	other = api.User{UserID: "u-2", UserName: "other@example.com"}
-	leads = &api.Ref{ID: "g-lead", Name: "leads"}
+	leads = []api.Ref{{ID: "g-lead", Name: "leads"}}
 )
 
 func ruleSSM() api.Rule {
@@ -143,14 +143,14 @@ func ruleSSM() api.Rule {
 		PermissionSet: api.PermissionSet{Arn: "arn:aws:sso:::permissionSet/ssoins-1/ps-1", Name: "ssm-write"},
 		Accounts:      []api.Ref{{ID: "222222222222", Name: "prod"}},
 		Duration:      api.Duration{DefaultSeconds: 3600, MaxSeconds: 14400},
-		Approval:      "manual", ApproverGroup: leads,
+		Approval:      "manual", ApproverGroups: leads,
 	}
 }
 
 func grant(id, state string, who api.User, actions ...string) api.Grant {
 	exp := time.Now().Add(38 * time.Minute)
 	return api.Grant{
-		ID: id, State: state, RuleID: "ssm-prod", Approval: "manual", Requester: who, ApproverGroup: leads,
+		ID: id, State: state, RuleID: "ssm-prod", Approval: "manual", Requester: who, ApproverGroups: leads,
 		SourcePs: api.PermissionSet{Name: "ssm-write"}, Account: "222222222222", DurationSeconds: 3600,
 		Reason: "incident 42", CreatedAt: time.Now().Add(-5 * time.Minute), ExpiresAt: &exp, Actions: actions,
 	}

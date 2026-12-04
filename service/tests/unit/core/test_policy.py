@@ -211,7 +211,7 @@ def _grant(**changes):
         approval=Approval.MANUAL,
         config_version=3,
         requester=Principal(user_id="u-1", user_name="user@example.com"),
-        approver_group=Group(id="g-2", name="leads"),
+        approver_groups=(Group(id="g-2", name="leads"),),
         source_ps=PermissionSetRef(
             arn="arn:aws:sso:::permissionSet/ssoins-1/ps-1", name="ssm-write"
         ),

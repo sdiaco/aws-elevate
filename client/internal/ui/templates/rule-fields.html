@@ -19,9 +19,10 @@
 <label class="choice"><input type="radio" name="approval" value="auto"{{if eq .Form.Approval "auto"}} checked{{end}}> Automatic</label>
 <label class="choice"><input type="radio" name="approval" value="manual"{{if eq .Form.Approval "manual"}} checked{{end}}> Manual</label>
 </div>
-<span class="desc">Automatic: the access starts at once. Manual: a member of the approving group must approve it first.</span>{{template "field-error" (fieldError $.Errors "approval")}}</fieldset>
-<div class="field" data-show-when="approval=manual"><label for="approver">Who approves</label>
-<select id="approver" name="approver" required data-filter data-error="Choose who approves."{{if index $.Errors "approver"}} aria-invalid="true" aria-describedby="approver-error"{{end}}><option value="">Choose a group</option>{{range .Groups}}<option value="{{.ID}}"{{if eq .ID $.Form.Approver}} selected{{end}}>{{.Name}}</option>{{end}}</select>{{template "field-error" (fieldError $.Errors "approver")}}</div>{{end}}
+<span class="desc">Automatic: the access starts at once. Manual: a member of an approving group must approve it first.</span>{{template "field-error" (fieldError $.Errors "approval")}}</fieldset>
+<fieldset class="field" data-show-when="approval=manual"><legend>Who approves</legend>
+<span class="desc">Identity Center groups. A member of any of them can approve, never their own request.</span>
+{{template "group-cards" (ruleCards .Groups .Form.Approvers)}}{{template "field-error" (fieldError $.Errors "approver")}}</fieldset>{{end}}
 
 {{define "rule-how"}}<div class="field"><div class="field-row">
 <div class="field"><label for="default">Proposed duration</label><input type="text" id="default" name="default" value="{{.Form.Default}}" required{{if index $.Errors "default"}} aria-invalid="true" aria-describedby="default-error"{{end}}>{{template "field-error" (fieldError $.Errors "default")}}</div>

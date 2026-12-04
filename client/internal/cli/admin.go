@@ -131,8 +131,8 @@ func runRulesList(ctx context.Context, e *Env, args []string) error {
 			accounts[i] = a.Name + " (" + a.ID + ")"
 		}
 		approval := r.Approval
-		if r.ApproverGroup != nil {
-			approval += " by " + r.ApproverGroup.Name
+		if len(r.ApproverGroups) > 0 {
+			approval += " by " + api.Names(r.ApproverGroups)
 		}
 		if r.Privileged {
 			approval += ", privileged"

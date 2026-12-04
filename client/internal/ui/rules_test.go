@@ -74,8 +74,8 @@ func rulesHarness() (*harness, *fakeAdmin) {
 	three := 3
 	h.svc.versions = &api.ConfigVersions{Current: &three, Versions: []api.VersionInfo{{Number: 4}, {Number: 3, Valid: true}}}
 	h.svc.docs = map[int]string{3: `{"schemaVersion":1,"rules":[` +
-		`{"id":"ssm-prod","group":{"id":"g-dev","name":"devs"},"permissionSet":{"arn":"arn:aws:sso:::permissionSet/ssoins-1/ps-gone","name":"old-ps"},"accounts":[{"id":"222222222222","name":"prod"}],"duration":{"defaultSeconds":3600,"maxSeconds":14400},"approval":"manual","approverGroup":{"id":"g-lead","name":"leads"},"privileged":true},` +
-		`{"id":"ssm-dev","group":{"id":"g-dev","name":"devs"},"permissionSet":{"arn":"arn:aws:sso:::permissionSet/ssoins-1/ps-1","name":"ssm-write"},"accounts":[{"id":"111111111111","name":"dev"}],"duration":{"defaultSeconds":3600,"maxSeconds":7200},"approval":"auto","approverGroup":null,"privileged":false}]}`}
+		`{"id":"ssm-prod","group":{"id":"g-dev","name":"devs"},"permissionSet":{"arn":"arn:aws:sso:::permissionSet/ssoins-1/ps-gone","name":"old-ps"},"accounts":[{"id":"222222222222","name":"prod"}],"duration":{"defaultSeconds":3600,"maxSeconds":14400},"approval":"manual","approverGroups":[{"id":"g-lead","name":"leads"}],"privileged":true},` +
+		`{"id":"ssm-dev","group":{"id":"g-dev","name":"devs"},"permissionSet":{"arn":"arn:aws:sso:::permissionSet/ssoins-1/ps-1","name":"ssm-write"},"accounts":[{"id":"111111111111","name":"dev"}],"duration":{"defaultSeconds":3600,"maxSeconds":7200},"approval":"auto","approverGroups":[],"privileged":false}]}`}
 	adm := &fakeAdmin{}
 	h.app.Admin = adm
 	return h, adm
@@ -120,8 +120,8 @@ func TestRulesNotYetInUseShowPublishingAndDeletingAndTheListReadsItselfAgain(t *
 	h.svc.versions.Versions = []api.VersionInfo{{Number: 5, Valid: true}, {Number: 4}, {Number: 3, Valid: true}}
 	// Version 5 changes ssm-prod, adds ssm-new and removes ssm-dev; the service still uses 3.
 	h.svc.docs[five] = `{"schemaVersion":1,"rules":[` +
-		`{"id":"ssm-prod","group":{"id":"g-dev","name":"devs"},"permissionSet":{"arn":"arn:aws:sso:::permissionSet/ssoins-1/ps-1","name":"ssm-write"},"accounts":[{"id":"222222222222","name":"prod"}],"duration":{"defaultSeconds":3600,"maxSeconds":14400},"approval":"manual","approverGroup":{"id":"g-lead","name":"leads"},"privileged":true},` +
-		`{"id":"ssm-new","group":{"id":"g-dev","name":"devs"},"permissionSet":{"arn":"arn:aws:sso:::permissionSet/ssoins-1/ps-1","name":"ssm-write"},"accounts":[{"id":"111111111111","name":"dev"}],"duration":{"defaultSeconds":3600,"maxSeconds":7200},"approval":"auto","approverGroup":null,"privileged":false}]}`
+		`{"id":"ssm-prod","group":{"id":"g-dev","name":"devs"},"permissionSet":{"arn":"arn:aws:sso:::permissionSet/ssoins-1/ps-1","name":"ssm-write"},"accounts":[{"id":"222222222222","name":"prod"}],"duration":{"defaultSeconds":3600,"maxSeconds":14400},"approval":"manual","approverGroups":[{"id":"g-lead","name":"leads"}],"privileged":true},` +
+		`{"id":"ssm-new","group":{"id":"g-dev","name":"devs"},"permissionSet":{"arn":"arn:aws:sso:::permissionSet/ssoins-1/ps-1","name":"ssm-write"},"accounts":[{"id":"111111111111","name":"dev"}],"duration":{"defaultSeconds":3600,"maxSeconds":7200},"approval":"auto","approverGroups":[],"privileged":false}]}`
 	out := h.get(t, "/rules")
 	if strings.Count(out, `<span class="st st-publishing">Publishing</span>`) != 2 {
 		t.Errorf("ssm-prod and ssm-new are publishing:\n%s", out)
@@ -140,7 +140,7 @@ func TestRuleFormIsFilledFromTheRuleAndAWS(t *testing.T) {
 		`<option value="g-dev" selected>devs</option>`,
 		`<select id="ps" name="ps" required data-filter data-error="Choose a permission set.">`,
 		`<option value="ssm-write" selected>ssm-write</option>`, `<option value="db-admin">db-admin</option>`,
-		`<select id="group" name="group" required data-filter`, `<select id="approver" name="approver" required data-filter`,
+		`<select id="group" name="group" required data-filter`, `placeholder="Find a group"`,
 		`class="cards" data-limit="10"`, `data-more`, `placeholder="Find an account"`, `data-selected-count`,
 		`<input type="checkbox" name="account" value="111111111111" checked>`, `<input type="checkbox" name="account" value="222222222222">`,
 		`class="copy card-id" data-copy="111111111111"`,
@@ -244,7 +244,7 @@ func TestSavingARuleShowsTheChangesThenPublishesFromTheNewestVersion(t *testing.
 		r.PermissionSet != (api.PermissionSet{Arn: "arn:aws:sso:::permissionSet/ssoins-1/ps-9", Name: "db-admin"}) ||
 		r.Group != (api.Ref{ID: "g-dev", Name: "devs"}) || len(r.Accounts) != 2 || r.Accounts[1] != (api.Ref{ID: "222222222222", Name: "prod"}) ||
 		r.Duration != (api.Duration{DefaultSeconds: 1800, MaxSeconds: 7200}) || r.Approval != "manual" ||
-		r.ApproverGroup == nil || *r.ApproverGroup != (api.Ref{ID: "g-lead", Name: "leads"}) || !r.Privileged {
+		len(r.ApproverGroups) != 1 || r.ApproverGroups[0] != (api.Ref{ID: "g-lead", Name: "leads"}) || !r.Privileged {
 		t.Errorf("rule %+v", doc.Rules)
 	}
 }
@@ -261,7 +261,7 @@ func TestEditingKeepsTheOtherRulesAndRenamesInPlace(t *testing.T) {
 	h.do(t, "POST", "/rules/publish", url.Values{"change": {hidden(out, "change")}, "latest": {hidden(out, "latest")}})
 	var doc struct{ Rules []api.Rule }
 	json.Unmarshal([]byte(adm.published[0]), &doc)
-	if len(doc.Rules) != 2 || doc.Rules[0].ID != "ssm-prod" || doc.Rules[1].ID != "ssm-dev-2" || doc.Rules[1].ApproverGroup != nil {
+	if len(doc.Rules) != 2 || doc.Rules[0].ID != "ssm-prod" || doc.Rules[1].ID != "ssm-dev-2" || doc.Rules[1].ApproverGroups == nil || len(doc.Rules[1].ApproverGroups) != 0 {
 		t.Errorf("rules %+v", doc.Rules)
 	}
 }
@@ -469,11 +469,10 @@ func TestTheRuleFormDoesNotOfferReservedPermissionSets(t *testing.T) {
 func TestManualApprovalNeedsAGroupThatApproves(t *testing.T) {
 	h, adm := rulesHarness()
 	out := h.get(t, "/rules/edit")
-	contains(t, out, `<option value="">Choose a group</option>`, `name="approver" required data-filter data-error="Choose who approves."`,
+	contains(t, out, `<legend>Who approves</legend>`, `<input type="checkbox" name="approver" value="g-lead">`,
 		"Automatic: the access starts at once.")
-	lacks(t, out, "No group")
 	form := postedRule("x")
-	form.Set("approver", "")
+	form.Del("approver")
 	out = h.do(t, "POST", "/rules/edit", form).Body.String()
 	contains(t, out, "Choose who approves.")
 	if len(adm.published) != 0 {
@@ -481,17 +480,45 @@ func TestManualApprovalNeedsAGroupThatApproves(t *testing.T) {
 	}
 }
 
+func TestARuleCanHaveSeveralApproverGroups(t *testing.T) {
+	h, adm := rulesHarness()
+	form := postedRule("db-prod")
+	form["approver"] = []string{"g-dev", "g-lead"}
+	out := h.do(t, "POST", "/rules/edit", form).Body.String()
+	h.do(t, "POST", "/rules/publish", url.Values{"change": {hidden(out, "change")}, "latest": {hidden(out, "latest")}})
+	var doc struct{ Rules []api.Rule }
+	if err := json.Unmarshal([]byte(adm.published[0]), &doc); err != nil {
+		t.Fatal(err)
+	}
+	want := []api.Ref{{ID: "g-dev", Name: "devs"}, {ID: "g-lead", Name: "leads"}}
+	if r := doc.Rules[len(doc.Rules)-1]; !slices.Equal(r.ApproverGroups, want) {
+		t.Errorf("approver groups %+v", r.ApproverGroups)
+	}
+	edit := h.get(t, "/rules/edit?id=ssm-prod")
+	contains(t, edit, `<input type="checkbox" name="approver" value="g-lead" checked>`, `<input type="checkbox" name="approver" value="g-dev">`)
+}
+
+func TestRulesListShortensSeveralApproverGroups(t *testing.T) {
+	h, _ := rulesHarness()
+	h.svc.docs[3] = strings.Replace(h.svc.docs[3], `"approverGroups":[{"id":"g-lead","name":"leads"}]`,
+		`"approverGroups":[{"id":"g-lead","name":"leads"},{"id":"g-sec","name":"security"}]`, 1)
+	// The names stay in the page, so the search still finds a rule by any of its groups.
+	want := `manual by <span class="hint" tabindex="0">selected groups<span class="hint-tip" role="tooltip"><span>leads</span> <span>security</span></span></span>`
+	contains(t, h.get(t, "/rules"), want)
+	contains(t, h.get(t, "/rules/panel?id=ssm-prod"), "manual by leads, security")
+}
+
 func TestEditingKeepsTheNamesOfUnchangedAccountsAndGroups(t *testing.T) {
 	// Organizations and Identity Center may rename an account or a group meanwhile: the
 	// review shows only what the admin changed, so the names in use stay.
 	base := json.RawMessage(`{"schemaVersion":1,"rules":[{"id":"r1","group":{"id":"g1","name":"old-devs"},` +
 		`"permissionSet":{"arn":"arn:ps","name":"ps"},"accounts":[{"id":"111111111111","name":"old-dev"}],` +
-		`"duration":{"defaultSeconds":3600,"maxSeconds":7200},"approval":"manual","approverGroup":{"id":"g2","name":"old-leads"},"privileged":false}]}`)
+		`"duration":{"defaultSeconds":3600,"maxSeconds":7200},"approval":"manual","approverGroups":[{"id":"g2","name":"old-leads"}],"privileged":false}]}`)
 	edited := api.Rule{
 		ID: "r1", Group: api.Ref{ID: "g1", Name: "devs"}, PermissionSet: api.PermissionSet{Arn: "arn:ps", Name: "ps"},
 		Accounts: []api.Ref{{ID: "111111111111", Name: "dev"}, {ID: "222222222222", Name: "prod"}},
 		Duration: api.Duration{DefaultSeconds: 3600, MaxSeconds: 3600}, Approval: "manual",
-		ApproverGroup: &api.Ref{ID: "g2", Name: "leads"},
+		ApproverGroups: []api.Ref{{ID: "g2", Name: "leads"}, {ID: "g3", Name: "security"}},
 	}
 	raw, _ := json.Marshal(edited)
 	out, err := change{Kind: "put", Orig: "r1", Rule: raw}.apply(base)
@@ -499,7 +526,7 @@ func TestEditingKeepsTheNamesOfUnchangedAccountsAndGroups(t *testing.T) {
 		t.Fatal(err)
 	}
 	s := string(out)
-	for _, want := range []string{`"name":"old-devs"`, `"name":"old-dev"`, `"name":"old-leads"`, `"name":"prod"`, `"maxSeconds":3600`} {
+	for _, want := range []string{`"name":"old-devs"`, `"name":"old-dev"`, `"name":"old-leads"`, `"name":"security"`, `"name":"prod"`, `"maxSeconds":3600`} {
 		if !strings.Contains(s, want) {
 			t.Errorf("missing %s in %s", want, s)
 		}

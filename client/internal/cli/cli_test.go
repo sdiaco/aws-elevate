@@ -267,7 +267,7 @@ func grantFor(id string) api.Grant {
 	expires := time.Date(2026, 11, 15, 11, 0, 0, 0, time.UTC)
 	return api.Grant{
 		ID: id, RuleID: "ssm-prod", Account: "222222222222", SourcePs: api.PermissionSet{Name: "ssm-write"},
-		Requester: api.User{UserName: "user@example.com"}, ApproverGroup: &api.Ref{ID: "g-1", Name: "leads"},
+		Requester: api.User{UserName: "user@example.com"}, ApproverGroups: []api.Ref{{ID: "g-1", Name: "leads"}},
 		ExpiresAt: &expires,
 	}
 }

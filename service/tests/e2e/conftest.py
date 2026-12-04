@@ -71,7 +71,7 @@ class Org:
             "accounts": [{"id": harness.env("TARGET_ACCOUNT"), "name": "target"}],
             "duration": {"defaultSeconds": 300, "maxSeconds": 3600},
             "approval": "manual" if approver else "auto",
-            "approverGroup": approver,
+            "approverGroups": [approver] if approver else [],
             "privileged": False,
         }
 
@@ -158,7 +158,7 @@ class Org:
             approval=Approval.AUTO,
             config_version=self.config_version,
             requester=Principal(user_id=self.user_id, user_name=harness.env("TEST_USER")),
-            approver_group=None,
+            approver_groups=(),
             source_ps=PermissionSetRef(arn=self.source_arn, name=harness.SOURCE_PS),
             account=harness.env("TARGET_ACCOUNT"),
             duration_seconds=duration_seconds,

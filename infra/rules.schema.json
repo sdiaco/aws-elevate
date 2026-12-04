@@ -1,7 +1,7 @@
 {
   "$schema": "http://json-schema.org/draft-04/schema#",
   "title": "aws-elevate rules",
-  "description": "Same constraints as the service parser, except default <= max, unique rule ids and unique accounts, which draft-04 cannot express.",
+  "description": "Same constraints as the service parser, except default <= max, unique rule ids, unique accounts and unique approver groups, which draft-04 cannot express.",
   "type": "object",
   "additionalProperties": false,
   "required": ["schemaVersion", "rules"],
@@ -21,7 +21,7 @@
     "rule": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["id", "group", "permissionSet", "accounts", "duration", "approval", "approverGroup", "privileged"],
+      "required": ["id", "group", "permissionSet", "accounts", "duration", "approval", "approverGroups", "privileged"],
       "properties": {
         "id": {"$ref": "#/definitions/text"},
         "group": {"$ref": "#/definitions/ref"},
@@ -57,12 +57,12 @@
           }
         },
         "approval": {"enum": ["auto", "manual"]},
-        "approverGroup": {},
+        "approverGroups": {"type": "array", "items": {"$ref": "#/definitions/ref"}},
         "privileged": {"type": "boolean"}
       },
       "oneOf": [
-        {"properties": {"approval": {"enum": ["auto"]}, "approverGroup": {"type": "null"}, "privileged": {"enum": [false]}}},
-        {"properties": {"approval": {"enum": ["manual"]}, "approverGroup": {"$ref": "#/definitions/ref"}}}
+        {"properties": {"approval": {"enum": ["auto"]}, "approverGroups": {"maxItems": 0}, "privileged": {"enum": [false]}}},
+        {"properties": {"approval": {"enum": ["manual"]}, "approverGroups": {"minItems": 1}}}
       ]
     }
   }

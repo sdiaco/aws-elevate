@@ -56,7 +56,7 @@ def test_manual_request_is_recorded_pending_and_started(make, fx):
     assert grant["state"] == "pending"
     assert grant["approval"] == "manual"
     assert grant["requester"] == {"userId": "u-1", "userName": "user@example.com"}
-    assert grant["approverGroup"] == {"id": "g-lead", "name": "leads"}
+    assert grant["approverGroups"] == [{"id": "g-lead", "name": "leads"}]
     assert grant["sourcePs"] == {"arn": fx.PS_ARN, "name": "ssm-write"}
     assert grant["configVersion"] == 3
     assert grant["createdAt"] == "2026-11-15T10:00:00Z"
@@ -426,7 +426,7 @@ def test_grant_view_has_every_contract_key(make, fx):
     routes, _, _ = make(fx.make_grant())
     assert set(routes.get(fx.LEAD, "abcde23456")["grant"]) == {
         "id", "state", "closeReason", "ruleId", "approval", "configVersion", "requester",
-        "approver", "approverGroup", "sourcePs", "account", "accountName",
+        "approver", "approverGroups", "sourcePs", "account", "accountName",
         "durationSeconds", "reason",
         "privileged", "createdAt", "activatedAt", "expiresAt", "closedAt", "revokedBy",
         "revokeReason", "rejectReason", "error", "ruleRemoved", "starting", "actions",
@@ -559,7 +559,7 @@ def test_approvable_reads_the_open_index_for_the_caller_groups(make, fx):
     other = fx.Group(id="g-other", name="others")
     routes, table, _ = make(
         g(fx, "aaaaa23456", "2026-11-15T09:00:00Z"),
-        g(fx, "bbbbb23456", "2026-11-15T09:30:00Z", approver_group=other),
+        g(fx, "bbbbb23456", "2026-11-15T09:30:00Z", approver_groups=(other,)),
     )
     body = routes.list(fx.LEAD, {"scope": "approvable"})
     assert ids(body) == ["aaaaa23456"]

@@ -306,7 +306,7 @@ Resources:
       # applies it only through ValidateConfiguration, which api calls.
       Validators:
         - Type: JSON_SCHEMA
-          Content: '{"$schema":"http://json-schema.org/draft-04/schema#","title":"aws-elevate rules","description":"Same constraints as the service parser, except default <= max, unique rule ids and unique accounts, which draft-04 cannot express.","type":"object","additionalProperties":false,"required":["schemaVersion","rules"],"properties":{"schemaVersion":{"enum":[1]},"rules":{"type":"array","items":{"$ref":"#/definitions/rule"}}},"definitions":{"text":{"type":"string","minLength":1},"ref":{"type":"object","additionalProperties":false,"required":["id","name"],"properties":{"id":{"$ref":"#/definitions/text"},"name":{"$ref":"#/definitions/text"}}},"seconds":{"type":"integer","minimum":300,"maximum":43200},"rule":{"type":"object","additionalProperties":false,"required":["id","group","permissionSet","accounts","duration","approval","approverGroup","privileged"],"properties":{"id":{"$ref":"#/definitions/text"},"group":{"$ref":"#/definitions/ref"},"permissionSet":{"type":"object","additionalProperties":false,"required":["arn","name"],"properties":{"arn":{"type":"string","pattern":"^arn:aws[a-z-]*:sso:::permissionSet/ssoins-[0-9a-f]+/ps-[0-9a-f]+$"},"name":{"type":"string","pattern":"^[A-Za-z0-9_+=,.@-]{1,32}$"}}},"accounts":{"type":"array","minItems":1,"items":{"type":"object","additionalProperties":false,"required":["id","name"],"properties":{"id":{"type":"string","pattern":"^[0-9]{12}$"},"name":{"$ref":"#/definitions/text"}}}},"duration":{"type":"object","additionalProperties":false,"required":["defaultSeconds","maxSeconds"],"properties":{"defaultSeconds":{"$ref":"#/definitions/seconds"},"maxSeconds":{"$ref":"#/definitions/seconds"}}},"approval":{"enum":["auto","manual"]},"approverGroup":{},"privileged":{"type":"boolean"}},"oneOf":[{"properties":{"approval":{"enum":["auto"]},"approverGroup":{"type":"null"},"privileged":{"enum":[false]}}},{"properties":{"approval":{"enum":["manual"]},"approverGroup":{"$ref":"#/definitions/ref"}}}]}}}'
+          Content: '{"$schema":"http://json-schema.org/draft-04/schema#","title":"aws-elevate rules","description":"Same constraints as the service parser, except default <= max, unique rule ids, unique accounts and unique approver groups, which draft-04 cannot express.","type":"object","additionalProperties":false,"required":["schemaVersion","rules"],"properties":{"schemaVersion":{"enum":[1]},"rules":{"type":"array","items":{"$ref":"#/definitions/rule"}}},"definitions":{"text":{"type":"string","minLength":1},"ref":{"type":"object","additionalProperties":false,"required":["id","name"],"properties":{"id":{"$ref":"#/definitions/text"},"name":{"$ref":"#/definitions/text"}}},"seconds":{"type":"integer","minimum":300,"maximum":43200},"rule":{"type":"object","additionalProperties":false,"required":["id","group","permissionSet","accounts","duration","approval","approverGroups","privileged"],"properties":{"id":{"$ref":"#/definitions/text"},"group":{"$ref":"#/definitions/ref"},"permissionSet":{"type":"object","additionalProperties":false,"required":["arn","name"],"properties":{"arn":{"type":"string","pattern":"^arn:aws[a-z-]*:sso:::permissionSet/ssoins-[0-9a-f]+/ps-[0-9a-f]+$"},"name":{"type":"string","pattern":"^[A-Za-z0-9_+=,.@-]{1,32}$"}}},"accounts":{"type":"array","minItems":1,"items":{"type":"object","additionalProperties":false,"required":["id","name"],"properties":{"id":{"type":"string","pattern":"^[0-9]{12}$"},"name":{"$ref":"#/definitions/text"}}}},"duration":{"type":"object","additionalProperties":false,"required":["defaultSeconds","maxSeconds"],"properties":{"defaultSeconds":{"$ref":"#/definitions/seconds"},"maxSeconds":{"$ref":"#/definitions/seconds"}}},"approval":{"enum":["auto","manual"]},"approverGroups":{"type":"array","items":{"$ref":"#/definitions/ref"}},"privileged":{"type":"boolean"}},"oneOf":[{"properties":{"approval":{"enum":["auto"]},"approverGroups":{"maxItems":0},"privileged":{"enum":[false]}}},{"properties":{"approval":{"enum":["manual"]},"approverGroups":{"minItems":1}}}]}}}'
 
   # ---------------------------------------------------------------------------
   # Engine: the only component that writes to Identity Center, only on jit-tagged
@@ -734,7 +734,7 @@ Resources:
                       "grantId.$": "$.snap.grant.grantId",
                       "requester.$": "$.snap.grant.requester",
                       "approver.$": "$.snap.grant.approver",
-                      "approverGroup.$": "$.snap.grant.approverGroup",
+                      "approverGroups.$": "$.snap.grant.approverGroups",
                       "rule.$": "$.snap.grant.rule",
                       "sourcePs.$": "$.snap.grant.sourcePs",
                       "account.$": "$.snap.grant.account",
@@ -912,7 +912,7 @@ Resources:
                       "grantId.$": "$.snap.grant.grantId",
                       "requester.$": "$.snap.grant.requester",
                       "approver.$": "$.snap.grant.approver",
-                      "approverGroup.$": "$.snap.grant.approverGroup",
+                      "approverGroups.$": "$.snap.grant.approverGroups",
                       "rule.$": "$.snap.grant.rule",
                       "sourcePs.$": "$.snap.grant.sourcePs",
                       "account.$": "$.snap.grant.account",
@@ -968,7 +968,7 @@ Resources:
                       "grantId.$": "$.snap.grant.grantId",
                       "requester.$": "$.snap.grant.requester",
                       "approver.$": "$.snap.grant.approver",
-                      "approverGroup.$": "$.snap.grant.approverGroup",
+                      "approverGroups.$": "$.snap.grant.approverGroups",
                       "rule.$": "$.snap.grant.rule",
                       "sourcePs.$": "$.snap.grant.sourcePs",
                       "account.$": "$.snap.grant.account",
@@ -1064,7 +1064,7 @@ Resources:
                       "grantId.$": "$.act.grant.grantId",
                       "requester.$": "$.act.grant.requester",
                       "approver.$": "$.act.grant.approver",
-                      "approverGroup.$": "$.act.grant.approverGroup",
+                      "approverGroups.$": "$.act.grant.approverGroups",
                       "rule.$": "$.act.grant.rule",
                       "sourcePs.$": "$.act.grant.sourcePs",
                       "account.$": "$.act.grant.account",
@@ -1228,7 +1228,7 @@ Resources:
                       "grantId.$": "$.rev.grant.grantId",
                       "requester.$": "$.rev.grant.requester",
                       "approver.$": "$.rev.grant.approver",
-                      "approverGroup.$": "$.rev.grant.approverGroup",
+                      "approverGroups.$": "$.rev.grant.approverGroups",
                       "rule.$": "$.rev.grant.rule",
                       "sourcePs.$": "$.rev.grant.sourcePs",
                       "account.$": "$.rev.grant.account",
@@ -1316,7 +1316,7 @@ Resources:
                       "grantId.$": "$.rev.grant.grantId",
                       "requester.$": "$.rev.grant.requester",
                       "approver.$": "$.rev.grant.approver",
-                      "approverGroup.$": "$.rev.grant.approverGroup",
+                      "approverGroups.$": "$.rev.grant.approverGroups",
                       "rule.$": "$.rev.grant.rule",
                       "sourcePs.$": "$.rev.grant.sourcePs",
                       "account.$": "$.rev.grant.account",

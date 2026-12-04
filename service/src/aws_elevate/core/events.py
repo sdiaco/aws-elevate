@@ -8,8 +8,8 @@ def _principal(p: Principal | None) -> dict | None:
     return {"userId": p.user_id, "userName": p.user_name} if p else None
 
 
-def _group(g: Group | None) -> dict | None:
-    return {"id": g.id, "name": g.name} if g else None
+def _group(g: Group) -> dict:
+    return {"id": g.id, "name": g.name}
 
 
 def _ps(ps: PermissionSetRef) -> dict:
@@ -22,7 +22,10 @@ def snapshot(grant: Grant) -> dict:
         "state": grant.state.value,
         "requester": _principal(grant.requester),
         "approver": _principal(grant.approver),
-        "approverGroup": _group(grant.approver_group),
+        "approverGroups": [_group(g) for g in grant.approver_groups],
+        # Executions started before an update keep the state machine definition they
+        # started with, which reads this field; a missing path would fail them.
+        "approverGroup": _group(grant.approver_groups[0]) if grant.approver_groups else None,
         "rule": grant.rule_id,
         "sourcePs": _ps(grant.source_ps),
         "account": grant.account,
